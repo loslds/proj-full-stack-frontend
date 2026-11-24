@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { useAcessoContext } from '@/components/contexts/ContextAcesso';
 import { logoutMaster } from '@/components/contexts/helpers/logoutMaster';
+import { logoutLogin } from '@/components/contexts/helpers/logoutLogin';
 import { PageModal } from './PageModal';
 import { CardLogoffMaster } from '@/cards/CardLogoffMaster';
 import { CardHlpBtnLoginModPage } from '@/cards/CardHlpBtnLoginModPage';
@@ -28,8 +29,6 @@ import btnAcabamento from '@/assets/defaults/btn/btn_def_mod_c_acabamento.svg';
 import btnExpedicao from '@/assets/defaults/btn/btn_def_mod_c_expedicao.svg';
 import btnAdministracao from '@/assets/defaults/btn/btn_def_mod_c_administracao.svg';
 import btnConfig from '@/assets/defaults/btn/btn_def_mod_c_config.svg';
-import btnVoltar from '@/assets/defaults/btn/btn_def_c_voltar.svg';
-import btnContinuar from '@/assets/defaults/btn/btn_def_c_continuar.svg';
 import btnSair from '@/assets/defaults/btn/btn_def_c_sair.svg';
 import btnLogin from '@/assets/defaults/btn/btn_def_ope_q_login.svg';
 import btnAvatar from '@/assets/defaults/btn/btn_def_q_avatar.svg';
@@ -85,6 +84,23 @@ const HomeNova: React.FC = () => {
   const [mensagem, setMensagem] = React.useState('Aguardando seleção...');
 
   /**
+   * SAIR do sistema: se há usuário logado, o backend fecha a sessão e grava o
+   * tempo de uso (POST /api/auth/logout; sendBeacon segue mesmo com a aba
+   * fechando). Depois limpa o acesso local e tenta fechar a página; o navegador
+   * só deixa fechar abas abertas por código, senão avisa para fechar.
+   */
+  const sair = () => {
+    const token = localStorage.getItem('token_aut');
+    if (token) {
+      const corpo = new Blob([JSON.stringify({ token })], { type: 'application/json' });
+      navigator.sendBeacon('http://localhost:5000/api/auth/logout', corpo);
+    }
+    logoutLogin(dispatch);
+    window.close();
+    setMensagem(token ? 'Sessão encerrada e tempo gravado. Pode fechar esta página.' : 'Pode fechar esta página.');
+  };
+
+  /**
    * Módulos do sistema. Só Visitante e Config têm rota hoje (routeList.tsx);
    * os outros aparecem desabilitados até existirem.
    */
@@ -106,7 +122,7 @@ const HomeNova: React.FC = () => {
    * - usuário logado: o Login dá lugar ao avatar; clicar mostra os dados dele;
    * - senão: "Login", que leva à página de login.
    */
-  const itemAcesso: ItemMenu = state.chvkey
+  const itemAcesso: ItemMenu = state.ismaster
     ? { id: 'master', rotulo: 'Master (abortar)', imagem: btnMaster, onClick: () => setAbortarMaster(true) }
     : state.logado
       ? {
@@ -125,10 +141,14 @@ const HomeNova: React.FC = () => {
     titleAjuda: 'Ajuda da Home',
     onClickAjuda: () => setMensagem('Ajuda da Home: escolha um módulo no menu.'),
     itensMenu: [...modulos, itemAcesso],
+    // Home não tem Voltar nem Continuar. Sair = sair do sistema (fechar a página;
+    // logado, grava o tempo de uso pelo logoff do backend).
+    // Master só aparece com a chave-master ativa e faz o logoff dela.
     acoesRodape: [
-      { id: 'voltar', rotulo: 'Voltar', imagem: btnVoltar, onClick: () => setMensagem('Voltar: ainda não há tela anterior.') },
-      { id: 'continuar', rotulo: 'Continuar', imagem: btnContinuar, onClick: () => setMensagem('Continuar: escolha um módulo primeiro.') },
-      { id: 'sair', rotulo: 'Sair', imagem: btnSair, onClick: () => setMensagem('Sair: a sessão ainda não existe nesta tela piloto.') },
+      ...(state.ismaster
+        ? [{ id: 'master', rotulo: 'Master', imagem: btnMaster, onClick: () => setAbortarMaster(true) }]
+        : []),
+      { id: 'sair', rotulo: 'Sair', imagem: btnSair, onClick: sair },
     ],
   };
 
@@ -148,9 +168,9 @@ const HomeNova: React.FC = () => {
       {/* Abortar a chave-master: pede confirmação antes de sair do modo master. */}
       {abortarMaster && (
         <PageModal
-          ptop="330px"
-          pwidth="400px"
-          pheight="44%"
+          ptop="30%"
+          pwidth="520px"
+          pheight="310px"
           imgbm={btnFechar}
           titbm="Fechar..."
           titulo="Abortar Master."
@@ -168,8 +188,8 @@ const HomeNova: React.FC = () => {
             msg="Confirme opção de Logoff."
             labelConfirm="SIM para Logoff."
             labelCancel="NÃO para Abortar."
-            width="45px"
-            height="45px"
+            width="62%"
+            height="120px"
             seconds={30}
             resetKey={1}
             onConfirm={() => {
