@@ -2,9 +2,9 @@
 //
 // CABEÇALHO ÚNICO do sistema. Substitui os ~40 "Hearder*" quase idênticos.
 //   Faixa fina:   [ícone 25px] [dia da semana, dd/mm/aa hh:mm]   (à direita)
-//   Cabeçalho:    [logo]            [título]            [ajuda][extras][Switch]
-// Os botões de ajuda e o Switch são padrão em toda página; o que for
-// específico da página entra em "botoesExtras".
+//   Cabeçalho:    [logo]            [título]            [extras][Switch]
+// O Switch é padrão em toda página; o que for específico da página entra em
+// "botoesExtras". A ajuda da página fica no fim do menu lateral.
 
 import React from 'react';
 import Switch from 'react-switch';
@@ -12,8 +12,6 @@ import Switch from 'react-switch';
 import * as S from './styledLayoutPadrao';
 import { RelogioData } from './RelogioData';
 import type { ConfigPagina } from './tipos';
-
-import btnAjuda from '@/assets/defaults/btn/btn_def_c_help.svg';
 
 interface PropsHeaderPadrao {
   config: ConfigPagina;
@@ -50,17 +48,8 @@ export const HeaderPadrao: React.FC<PropsHeaderPadrao> = ({
       <S.CabecalhoTitulo>{config.titulo}</S.CabecalhoTitulo>
 
       <S.CabecalhoDireita>
-        {/* Da esquerda para a direita: ajuda da página, extras da página, Switch. */}
-        <S.BotaoImagem
-          type="button"
-          title={config.titleAjuda ?? 'Ajuda da página'}
-          aria-label={config.titleAjuda ?? 'Ajuda da página'}
-          onClick={config.onClickAjuda}
-          disabled={!config.onClickAjuda}
-        >
-          <img src={btnAjuda} alt="" />
-        </S.BotaoImagem>
-
+        {/* Da esquerda para a direita: extras da página, Switch.
+            A ajuda da página fica no fim do menu lateral (MenuGaveta). */}
         {botoesExtras}
 
         <Switch

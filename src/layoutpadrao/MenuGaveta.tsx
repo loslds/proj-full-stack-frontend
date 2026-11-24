@@ -12,10 +12,14 @@ import React from 'react';
 import * as S from './styledLayoutPadrao';
 import type { ItemMenu } from './tipos';
 
+import btnAjuda from '@/assets/defaults/btn/btn_def_c_help.svg';
+
 interface PropsMenuGaveta {
   aberto: boolean;
   onFechar: () => void;
   itens: ItemMenu[];
+  /** Ajuda da página: aparece no fim do menu, abaixo de uma separação grossa. */
+  ajuda?: ItemMenu;
   titulo?: string;
 }
 
@@ -26,6 +30,7 @@ export const MenuGaveta: React.FC<PropsMenuGaveta> = ({
   aberto,
   onFechar,
   itens,
+  ajuda,
   titulo = 'Menu',
 }) => {
   const painelRef = React.useRef<HTMLElement | null>(null);
@@ -112,6 +117,21 @@ export const MenuGaveta: React.FC<PropsMenuGaveta> = ({
             <span>{item.rotulo}</span>
           </S.MenuItemBotao>
         ))}
+
+        {/* Separação grossa: acima ficam as ações da página, abaixo a ajuda. */}
+        {ajuda && (
+          <>
+            <S.MenuSeparador role="separator" />
+            <S.MenuItemBotao
+              type="button"
+              disabled={!ajuda.onClick}
+              onClick={() => escolher(ajuda)}
+            >
+              <img src={btnAjuda} alt="" />
+              <span>{ajuda.rotulo}</span>
+            </S.MenuItemBotao>
+          </>
+        )}
       </S.MenuPainel>
     </>
   );

@@ -11,6 +11,8 @@ export const ALTURA_FAIXA_TOPO = 32; // faixa fina: ícone + data/hora
 export const ALTURA_CABECALHO = 45; // logo, título e botões
 export const ALTURA_BARRA_MENU = 44; // barra com o botão MENU
 export const ALTURA_ICONE_TOPO = 25; // ícone pequeno do canto
+export const TAMANHO_BOTAO_MENU = 36; // botão MENU flutuante (quadrado)
+export const MARGEM_BOTAO_MENU = 8; // distância do botão à borda e à linha do cabeçalho
 
 /** Camadas (z-index): o menu cobre tudo, a barra do menu e o rodapé cobrem o conteúdo. */
 const CAMADA_BARRA = 10;
@@ -143,20 +145,45 @@ export const BotaoImagem = styled.button`
 // ============================================================
 
 /**
- * "sticky": ao rolar uma página grande, a barra do menu continua no mesmo
- * lugar, no topo da janela, e o botão MENU não se perde.
+ * Âncora do botão MENU flutuante: tem altura ZERO, então não tira espaço do
+ * conteúdo. Fica logo abaixo da linha do cabeçalho e, por ser "sticky", ao
+ * rolar a página ela gruda no topo da janela: o botão fica sempre à vista.
  */
 export const BarraMenu = styled.div`
   position: sticky;
   top: 0;
   z-index: ${CAMADA_BARRA};
-  display: flex;
+  height: 0;
+`;
+
+/** Botão MENU só com o ícone, flutuando no canto esquerdo. */
+export const BotaoMenuFlutuante = styled.button`
+  position: absolute;
+  top: ${MARGEM_BOTAO_MENU}px;
+  left: ${MARGEM_BOTAO_MENU}px;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: ${ALTURA_BARRA_MENU}px;
-  padding: 0 16px;
-  background: ${({ theme }) => theme.colors.headerBackground};
-  border-bottom: 1px solid ${({ theme }) => theme.colors.borderColor};
+  justify-content: center;
+  width: ${TAMANHO_BOTAO_MENU}px;
+  height: ${TAMANHO_BOTAO_MENU}px;
+  padding: 0;
+  border: 1px solid ${({ theme }) => theme.colors.borderColor};
+  border-radius: 6px;
+  background: ${({ theme }) => theme.colors.backgroundColor};
+  color: ${({ theme }) => theme.colors.textColor};
+  cursor: pointer;
+
+  &:hover {
+    background: ${({ theme }) => theme.colors.hoverColor};
+  }
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.textColor};
+    outline-offset: 1px;
+  }
+  img {
+    height: 24px;
+    width: 24px;
+  }
 `;
 
 export const BotaoMenu = styled.button`
@@ -190,11 +217,17 @@ export const BotaoMenu = styled.button`
 // CONTEÚDO
 // ============================================================
 
-/** Área do conteúdo: cresce para empurrar o rodapé para baixo. */
-export const Conteudo = styled.main`
+/**
+ * Área do conteúdo: cresce para empurrar o rodapé para baixo.
+ * Com menu, o recuo à esquerda deixa o botão flutuante ao lado do conteúdo,
+ * sem cobrir nada.
+ */
+export const Conteudo = styled.main<{ $comMenu?: boolean }>`
   flex: 1;
   width: 100%;
   padding: 16px;
+  padding-left: ${({ $comMenu }) =>
+    $comMenu ? MARGEM_BOTAO_MENU * 2 + TAMANHO_BOTAO_MENU + 8 : 16}px;
 `;
 
 // ============================================================
@@ -249,6 +282,13 @@ export const MenuTopo = styled.div`
   padding: 0 16px;
   font-weight: 600;
   border-bottom: 1px solid ${({ theme }) => theme.colors.borderColor};
+`;
+
+/** Separação grossa e escura entre as ações do menu e a ajuda. */
+export const MenuSeparador = styled.div`
+  height: 0;
+  margin: 8px 0;
+  border-top: 4px solid ${({ theme }) => theme.colors.textColor};
 `;
 
 export const MenuItemBotao = styled.button`

@@ -8,10 +8,16 @@ import React from 'react';
 import styled, { ThemeProvider } from 'styled-components';
 import { useNavigate } from 'react-router-dom';
 
+import { useAcessoContext } from '@/components/contexts/ContextAcesso';
+import { logoutMaster } from '@/components/contexts/helpers/logoutMaster';
+import { PageModal } from './PageModal';
+import { CardLogoffMaster } from '@/cards/CardLogoffMaster';
+import { CardHlpBtnLoginModPage } from '@/cards/CardHlpBtnLoginModPage';
+
 import light from '@/themes/light';
 import dark from '@/themes/dark';
-import { LayoutPadrao } from '@/layoutpadrao';
-import type { ConfigPagina, ItemMenu } from '@/layoutpadrao';
+import { LayoutPadrao, CarrosselBanner } from '@/layoutpadrao';
+import type { ConfigPagina, ImagemCarrossel, ItemMenu } from '@/layoutpadrao';
 
 import lgSistema from '@/assets/defaults/lg/lg_def_ope_sistema.svg';
 import btnVisitante from '@/assets/defaults/btn/btn_def_mod_c_visitantes.svg';
@@ -25,51 +31,41 @@ import btnConfig from '@/assets/defaults/btn/btn_def_mod_c_config.svg';
 import btnVoltar from '@/assets/defaults/btn/btn_def_c_voltar.svg';
 import btnContinuar from '@/assets/defaults/btn/btn_def_c_continuar.svg';
 import btnSair from '@/assets/defaults/btn/btn_def_c_sair.svg';
+import btnLogin from '@/assets/defaults/btn/btn_def_ope_q_login.svg';
+import btnAvatar from '@/assets/defaults/btn/btn_def_q_avatar.svg';
+import btnMaster from '@/assets/defaults/btn/btn_def_q_master.svg';
+import btnFechar from '@/assets/defaults/btn/btn_def_q_close.svg';
+import pnlMaster from '@/assets/defaults/pnl/pnl_def_ope_master.svg';
 
 // ------------------------------------------------------------
 // Estilo do conteúdo desta página (cores só pelo tema)
 // ------------------------------------------------------------
 
-/** Grade de cartões: o número de colunas se ajusta sozinho à largura da tela. */
-const GradeModulos = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 12px;
-`;
-
-const CartaoModulo = styled.button`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 16px;
-  border: 1px solid ${({ theme }) => theme.colors.borderColor};
-  border-radius: 8px;
-  background: ${({ theme }) => theme.colors.backgroundColorAlt};
-  color: ${({ theme }) => theme.colors.textColor};
-  font-size: 15px;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background: ${({ theme }) => theme.colors.hoverColor};
-  }
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.textColor};
-    outline-offset: 2px;
-  }
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-  img {
-    height: 56px;
-    width: 56px;
-  }
-`;
-
 const Saudacao = styled.p`
   margin: 0 0 16px;
 `;
+
+/**
+ * Imagens TEMPORÁRIAS só para ver o carrossel. Cada uma é um SVG gerado aqui
+ * mesmo. Depois esta lista vem do backend (imagens da empresa, sorteadas).
+ */
+const slideTemporario = (n: number, cor1: string, cor2: string): ImagemCarrossel => {
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500">` +
+    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
+    `<stop offset="0" stop-color="${cor1}"/><stop offset="1" stop-color="${cor2}"/>` +
+    `</linearGradient></defs><rect width="1600" height="500" fill="url(#g)"/>` +
+    `<text x="800" y="270" font-family="sans-serif" font-size="72" fill="#fff" text-anchor="middle">Imagem ${n} (temporária)</text>` +
+    `</svg>`;
+  return { id: n, url: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`, legenda: `Legenda da imagem ${n}` };
+};
+
+const IMAGENS_TEMPORARIAS: ImagemCarrossel[] = [
+  slideTemporario(1, '#b3261e', '#5c1410'),
+  slideTemporario(2, '#1f5fa8', '#0c2a4d'),
+  slideTemporario(3, '#2e7d32', '#103d13'),
+  slideTemporario(4, '#6a4c93', '#2c1d45'),
+];
 
 // ------------------------------------------------------------
 // Página
@@ -77,6 +73,11 @@ const Saudacao = styled.p`
 
 const HomeNova: React.FC = () => {
   const navigate = useNavigate();
+  // Estado de acesso do sistema (login e chave-master), vindo do AcessoProvider.
+  const { state, dispatch } = useAcessoContext();
+  // Janelas: abortar a chave-master e dados do usuário logado.
+  const [abortarMaster, setAbortarMaster] = React.useState(false);
+  const [dadosUsuario, setDadosUsuario] = React.useState(false);
 
   // Tema da página: o Switch do cabeçalho alterna entre claro e escuro.
   const [temaEscuro, setTemaEscuro] = React.useState(false);
@@ -98,14 +99,32 @@ const HomeNova: React.FC = () => {
     { id: 'config', rotulo: 'Config', imagem: btnConfig, onClick: () => navigate('/modulos/config') },
   ];
 
+  /**
+   * Item de ACESSO do menu: muda conforme o estado do sistema.
+   * - chave-master ativa: aparece "Master"; clicar abre a janela para abortá-la
+   *   (o Login some enquanto a master estiver ativa);
+   * - usuário logado: o Login dá lugar ao avatar; clicar mostra os dados dele;
+   * - senão: "Login", que leva à página de login.
+   */
+  const itemAcesso: ItemMenu = state.chvkey
+    ? { id: 'master', rotulo: 'Master (abortar)', imagem: btnMaster, onClick: () => setAbortarMaster(true) }
+    : state.logado
+      ? {
+          id: 'usuario',
+          rotulo: state.nomeuser || 'Meu perfil',
+          imagem: state.id_img_user > 0 && state.img_svg_user ? state.img_svg_user : btnAvatar,
+          onClick: () => setDadosUsuario(true),
+        }
+      : { id: 'login', rotulo: 'Login', imagem: btnLogin, onClick: () => navigate('/login') };
+
   /** Tudo o que é específico desta página, num objeto só. */
   const config: ConfigPagina = {
     titulo: 'Home',
     logo: lgSistema,
     titleLogo: 'Sistema',
     titleAjuda: 'Ajuda da Home',
-    onClickAjuda: () => setMensagem('Ajuda da Home: escolha um módulo no menu ou nos cartões.'),
-    itensMenu: modulos,
+    onClickAjuda: () => setMensagem('Ajuda da Home: escolha um módulo no menu.'),
+    itensMenu: [...modulos, itemAcesso],
     acoesRodape: [
       { id: 'voltar', rotulo: 'Voltar', imagem: btnVoltar, onClick: () => setMensagem('Voltar: ainda não há tela anterior.') },
       { id: 'continuar', rotulo: 'Continuar', imagem: btnContinuar, onClick: () => setMensagem('Continuar: escolha um módulo primeiro.') },
@@ -122,21 +141,66 @@ const HomeNova: React.FC = () => {
         onAlternarTema={() => setTemaEscuro((anterior) => !anterior)}
         mensagem={mensagem}
       >
-        <Saudacao>Escolha um módulo:</Saudacao>
-        <GradeModulos>
-          {modulos.map((m) => (
-            <CartaoModulo
-              key={m.id}
-              type="button"
-              disabled={m.desabilitado}
-              onClick={m.onClick}
-            >
-              {m.imagem && <img src={m.imagem} alt="" />}
-              <span>{m.rotulo}</span>
-            </CartaoModulo>
-          ))}
-        </GradeModulos>
+        <Saudacao>Bem-vindo à HOME.</Saudacao>
+        <CarrosselBanner imagens={IMAGENS_TEMPORARIAS} />
       </LayoutPadrao>
+
+      {/* Abortar a chave-master: pede confirmação antes de sair do modo master. */}
+      {abortarMaster && (
+        <PageModal
+          ptop="330px"
+          pwidth="400px"
+          pheight="44%"
+          imgbm={btnFechar}
+          titbm="Fechar..."
+          titulo="Abortar Master."
+          onclose={() => setAbortarMaster(false)}
+        >
+          <CardLogoffMaster
+            pptop="300px"
+            bordas="4px"
+            pxheight="57px"
+            pxwidth="65px"
+            imgpnl={pnlMaster}
+            onclickpnl={() => {}}
+            open={true}
+            titulo="Acesso Logo-off."
+            msg="Confirme opção de Logoff."
+            labelConfirm="SIM para Logoff."
+            labelCancel="NÃO para Abortar."
+            width="45px"
+            height="45px"
+            seconds={30}
+            resetKey={1}
+            onConfirm={() => {
+              logoutMaster(dispatch);
+              setAbortarMaster(false);
+            }}
+            onCancel={() => setAbortarMaster(false)}
+            onClose={() => setAbortarMaster(false)}
+          />
+        </PageModal>
+      )}
+
+      {/* Dados sobre o usuário logado ("quem sou"). */}
+      {dadosUsuario && (
+        <PageModal
+          ptop="1%"
+          pwidth="80%"
+          pheight="95%"
+          imgbm={btnFechar}
+          titbm="Fechar..."
+          titulo="Meus dados."
+          onclose={() => setDadosUsuario(false)}
+        >
+          <CardHlpBtnLoginModPage
+            pminheight="130px"
+            pwidth="150px"
+            imgcardpage={state.id_img_user > 0 && state.img_svg_user ? state.img_svg_user : btnAvatar}
+            onclosesair={() => setDadosUsuario(false)}
+          />
+        </PageModal>
+      )}
     </ThemeProvider>
   );
 };

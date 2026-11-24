@@ -13,7 +13,7 @@ import { MenuGaveta } from './MenuGaveta';
 import { RodapePadrao } from './RodapePadrao';
 import type { PropsLayoutPadrao } from './tipos';
 
-import btnMenu from '@/assets/defaults/btn/btn_def_c_menuoff.svg';
+import btnMenu from '@/assets/svgs/btn_def_c_menu_off.svg';
 
 export const LayoutPadrao: React.FC<PropsLayoutPadrao> = ({
   config,
@@ -39,26 +39,36 @@ export const LayoutPadrao: React.FC<PropsLayoutPadrao> = ({
         botoesExtras={botoesExtras}
       />
 
-      <S.BarraMenu>
-        {temMenu && (
-          <S.BotaoMenu
+      {temMenu && (
+        <S.BarraMenu>
+          <S.BotaoMenuFlutuante
             type="button"
+            aria-label="Menu"
+            title="Menu"
             aria-haspopup="dialog"
             aria-expanded={menuAberto}
             onClick={() => setMenuAberto(true)}
           >
             <img src={btnMenu} alt="" />
-            <span>Menu</span>
-          </S.BotaoMenu>
-        )}
-      </S.BarraMenu>
+          </S.BotaoMenuFlutuante>
+        </S.BarraMenu>
+      )}
 
-      <S.Conteudo>{children}</S.Conteudo>
+      <S.Conteudo $comMenu={temMenu}>{children}</S.Conteudo>
 
       <RodapePadrao mensagem={mensagem} acoes={config.acoesRodape} />
 
       {temMenu && (
-        <MenuGaveta aberto={menuAberto} onFechar={fecharMenu} itens={config.itensMenu ?? []} />
+        <MenuGaveta
+          aberto={menuAberto}
+          onFechar={fecharMenu}
+          itens={config.itensMenu ?? []}
+          ajuda={{
+            id: 'ajuda',
+            rotulo: config.titleAjuda ?? 'Ajuda da página',
+            onClick: config.onClickAjuda,
+          }}
+        />
       )}
     </S.Pagina>
   );

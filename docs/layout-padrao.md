@@ -1,6 +1,6 @@
 # Layout padrão (nova cara)
 
-Estado em **2026-11-19**, branch `nova-ui`. Só a Home piloto usa o layout novo (rota `/nova-home`); a Home antiga segue em `/` e todas as outras telas continuam com os `Layout*` e `Hearder*` antigos até migrarem, uma a uma.
+Estado em **2026-11-24**, branch `nova-ui`. Só a Home piloto usa o layout novo (rota `/nova-home`); a Home antiga segue em `/` e todas as outras telas continuam com os `Layout*` e `Hearder*` antigos até migrarem, uma a uma.
 
 ## Por que
 
@@ -12,19 +12,19 @@ Havia ~40 arquivos `Hearder*` (4.264 linhas) e ~40 `Layout*` (3.562 linhas) quas
 ┌──────────────────────────────────────────────────────┐
 │                        [ícone 25px] qui, 19/11/26 17:30 │ faixa fina
 ├──────────────────────────────────────────────────────┤
-│ [logo]            TÍTULO           [ajuda][extras][Switch] │ cabeçalho (~45px)
+│ [logo]            TÍTULO                   [extras][Switch] │ cabeçalho (~45px)
 ├──────────────────────────────────────────────────────┤
-│ [☰ Menu]                                              │ barra do menu (fixa ao rolar)
-│              conteúdo (largura total)                 │
+│ [☰]  conteúdo (largura total, botão Menu flutuante)    │ main
+│      Home: carrossel de imagens e vídeos              │
 ├──────────────────────────────────────────────────────┤
 │ mensagem                       [Voltar][Continuar][Sair] │ rodapé (fixo)
 └──────────────────────────────────────────────────────┘
 ```
 
 - Largura total da tela (sem a faixa central de ~800px antiga).
-- **Ajuda e Switch de tema** são padrão em toda página. Botões específicos da página entram em `botoesExtras`, entre a ajuda e o Switch.
+- O **Switch de tema** é padrão em toda página. Botões específicos da página entram em `botoesExtras`, antes do Switch. A **ajuda da página** fica no fim do menu lateral, abaixo de uma separação grossa (4px), não no cabeçalho.
 - **Menu lateral (gaveta)**: abre da esquerda por cima da página; um fundo escuro bloqueia o clique no que está embaixo. Fecha ao clicar fora, ao apertar Esc ou ao escolher um item. Trava a rolagem da página, prende o Tab dentro do menu e devolve o foco ao botão Menu ao fechar. A imagem do item aparece **antes** do texto.
-- A **barra do menu** é `sticky` no topo e o **rodapé** é `sticky` embaixo: ao rolar uma página grande, o botão Menu e o rodapé ficam no lugar.
+- O **botão Menu** é só um ícone (`btn_def_c_menu_off.svg`) flutuando logo abaixo da linha do cabeçalho, sem ocupar uma faixa: a âncora `BarraMenu` tem altura zero e é `sticky`, então ao rolar o botão gruda no topo da janela. O `main` ganha recuo à esquerda para o botão não cobrir o conteúdo. O **rodapé** é `sticky` embaixo.
 
 ## Arquivos (`src/layoutpadrao/`)
 
@@ -33,8 +33,9 @@ Havia ~40 arquivos `Hearder*` (4.264 linhas) e ~40 `Layout*` (3.562 linhas) quas
 | `tipos.ts` | `ConfigPagina`, `ItemMenu`, `AcaoRodape`, `PropsLayoutPadrao`. |
 | `styledLayoutPadrao.ts` | Todos os estilos; alturas e camadas (z-index) em constantes. |
 | `LayoutPadrao.tsx` | Junta cabeçalho, barra do menu, conteúdo, rodapé e menu lateral. |
-| `HeaderPadrao.tsx` | Faixa do topo e cabeçalho (logo, título, ajuda, extras, Switch). |
-| `MenuGaveta.tsx` | Menu lateral com a lógica de fechar, foco e rolagem. |
+| `HeaderPadrao.tsx` | Faixa do topo e cabeçalho (logo, título, extras, Switch). |
+| `MenuGaveta.tsx` | Menu lateral com a lógica de fechar, foco e rolagem; item de ajuda no fim. |
+| `CarrosselBanner.tsx` | Imagens trocando sozinhas (6 s), setas, bolinhas e pausa; respeita "menos movimento". |
 | `RodapePadrao.tsx` | Mensagem e botões de ação. |
 | `RelogioData.tsx` | Dia da semana, data e hora; atualiza a cada 15 s. |
 | `index.ts` | Ponto único de importação (`@/layoutpadrao`). |
@@ -43,7 +44,7 @@ Página piloto: `src/components/pages/HomeNova.tsx`.
 
 ## Como criar uma página com o layout padrão
 
-1. Monte um `ConfigPagina`: `titulo`, `logo`, `onClickAjuda`, `itensMenu`, `acoesRodape`.
+1. Monte um `ConfigPagina`: `titulo`, `logo`, `onClickAjuda` (vira o item de ajuda do menu), `itensMenu`, `acoesRodape`.
 2. Guarde `temaEscuro` e `mensagem` com `useState` na página.
 3. Envolva tudo em `ThemeProvider` (**fora** do layout, para o tema pintar a página inteira) e use `<LayoutPadrao config=... temaEscuro=... onAlternarTema=... mensagem=...>`.
 4. Botões específicos: passe em `botoesExtras`.
@@ -54,10 +55,20 @@ Página piloto: `src/components/pages/HomeNova.tsx`.
 - **Cores só pelo tema**: criado o token `scrimColor` (camada sobre a página com o menu aberto) em `themes/light.ts`, `themes/dark.ts` e `styles/styled.d.ts`.
 - Cores iniciais: fundo branco e texto preto; no escuro, o inverso.
 
+## Acesso no menu da Home
+
+O último item do menu da `HomeNova` depende do `AcessoProvider`: **Login** (vai a `/login`) quando ninguém entrou; o **avatar** do usuário (abre "Meus dados") quando `logado`; **Master (abortar)** quando `chvkey` está ativa, e então o Login some. Só o estado sem login foi verificado no navegador. Falta o logoff do usuário na Home nova.
+
+## Carrossel da Home
+
+A Home piloto mostra o `CarrosselBanner` com 4 imagens **temporárias** (SVG gerado no próprio arquivo). Depois a lista vem do backend. Decisões futuras (vídeo vertical com imagem e descrição ao lado, até 15 s por item) em `../../proj-full-stack-backend/docs/carrossel-home.md`.
+
 ## Pendências
 
 - Migrar as demais telas (uma a uma, só quando a nova funcionar) e então aposentar `Layout*` e `Hearder*` antigos. **Não apague** os antigos sem aprovação.
 - O Switch mantém as cores fixas do header antigo (`#21ba02` e `#fa140c`, que indicam ligado e desligado). A regra 3.5 pede cor só por tema; falta decidir se viram tokens.
 - A faixa do cabeçalho usa `headerBackground`, que no tema escuro é cinza claro (`#7e7b7b`); ajustar se o visual não agradar.
 - Ligar o menu aos módulos reais conforme as rotas existirem (hoje só `/modulos/visitante` e `/modulos/config`).
+- O carrossel aceita só imagens por enquanto; falta o tipo vídeo e o layout vídeo vertical + imagem + descrição.
+- Troca automática, setas e pausa do carrossel ainda não foram testadas no navegador.
 - Os botões de ajuda e do rodapé da Home piloto só mostram mensagem; a lógica de cada tela virá com os testes.
