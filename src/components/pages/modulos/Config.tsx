@@ -498,7 +498,7 @@ const Config: React.FC = () => {
         onClickbtnlogo={handlerCardLogo}
 
         /** Titulo da Pagina */
-        titulopg="Visitantes"
+        titulopg="Config"
 
         /** Botão Help da Pagina*/
         imgbtnhlppg={btn_def_q_help}
