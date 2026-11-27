@@ -6,9 +6,9 @@
 // Acessibilidade:
 //   - botão de pausa/continuar, setas e contador ("3 / 500");
 //   - usar o mouse ou o teclado em cima dele interrompe o relógio (e o vídeo);
-//   - parado há 30 s sem uso, volta sozinho a trocar de 15 em 15 s;
-//   - se o usuário pediu "menos movimento" no sistema, começa pausado e não
-//     volta sozinho.
+//   - parado há 30 s sem uso, volta sozinho a trocar de 5 em 5 s;
+//   - troca sozinho mesmo com as animações do sistema desligadas (decisão da
+//     dona); nesse caso só a transição suave é retirada.
 
 import React from 'react';
 import styled from 'styled-components';
@@ -19,22 +19,15 @@ export interface ItemCarrossel {
   descricao?: string;
   imagem?: string;
   video?: string;
-  /** Tempo na tela, em milissegundos. */
-  duracaoMs?: number;
 }
 
 interface PropsCarrosselBanner {
   itens: ItemCarrossel[];
-  /** Tempo usado quando o item não informa o seu. */
+  /** Tempo de cada slide na tela. */
   intervaloMs?: number;
   /** Parado e sem uso por este tempo, o carrossel volta a andar sozinho. */
   retomadaMs?: number;
 }
-
-/** O usuário pediu menos animação no sistema operacional? */
-const prefereMenosMovimento = () =>
-  typeof window !== 'undefined' &&
-  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // ------------------------------------------------------------
 // Estilos (cores só pelo tema)
@@ -211,12 +204,12 @@ const VideoSlide: React.FC<{ src: string; titulo: string; tocando: boolean }> = 
 
 export const CarrosselBanner: React.FC<PropsCarrosselBanner> = ({
   itens,
-  intervaloMs = 15000,
+  intervaloMs = 5000,
   retomadaMs = 30000,
 }) => {
   const [posicao, setAtual] = React.useState(0);
-  // Pausa escolhida pelo usuário (botão). Começa pausado se pediu menos movimento.
-  const [pausado, setPausado] = React.useState(prefereMenosMovimento);
+  // Pausa escolhida pelo usuário (botão).
+  const [pausado, setPausado] = React.useState(false);
   // Pausa temporária: mouse ou teclado em uso no carrossel.
   const [emUso, setEmUso] = React.useState(false);
   // Segundo do último uso: reinicia a contagem para voltar a andar.
@@ -233,23 +226,22 @@ export const CarrosselBanner: React.FC<PropsCarrosselBanner> = ({
   const atual = posicao < total ? posicao : 0;
   const parado = pausado || emUso;
   const tocando = !parado;
-  const duracao = itens[atual]?.duracaoMs ?? intervaloMs;
 
   const irPara = React.useCallback(
     (i: number) => setAtual(total === 0 ? 0 : (i + total) % total),
     [total],
   );
 
-  // Troca sozinho enquanto não está pausado, respeitando o tempo de cada item.
+  // Troca sozinho enquanto não está parado.
   React.useEffect(() => {
     if (!tocando || total < 2) return;
-    const t = window.setTimeout(() => setAtual((atual + 1) % total), duracao);
+    const t = window.setTimeout(() => setAtual((atual + 1) % total), intervaloMs);
     return () => window.clearTimeout(t);
-  }, [tocando, total, atual, duracao]);
+  }, [tocando, total, atual, intervaloMs]);
 
   // Parado e sem uso: volta sozinho (inclusive se foi pausado no botão).
   React.useEffect(() => {
-    if (!parado || prefereMenosMovimento()) return;
+    if (!parado) return;
     const t = window.setTimeout(() => {
       setPausado(false);
       setEmUso(false);

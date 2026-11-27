@@ -14,7 +14,6 @@ interface SlideApi {
   descricao: string;
   url_video: string;
   url_imagem: string;
-  duracao_s: number;
 }
 
 export type SituacaoSlides = 'carregando' | 'pronto' | 'erro';
@@ -47,7 +46,6 @@ export function useSlidesHome() {
               descricao: s.descricao,
               video: enderecoArquivo(s.url_video),
               imagem: enderecoArquivo(s.url_imagem),
-              duracaoMs: s.duracao_s * 1000,
             })),
         );
         setSituacao('pronto');

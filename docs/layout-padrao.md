@@ -35,7 +35,7 @@ Havia ~40 arquivos `Hearder*` (4.264 linhas) e ~40 `Layout*` (3.562 linhas) quas
 | `LayoutPadrao.tsx` | Junta cabeçalho, barra do menu, conteúdo, rodapé e menu lateral. |
 | `HeaderPadrao.tsx` | Faixa do topo e cabeçalho (logo, título, extras, Switch). |
 | `MenuGaveta.tsx` | Menu lateral com a lógica de fechar, foco e rolagem; item de ajuda no fim. |
-| `CarrosselBanner.tsx` | Slides (vídeo e/ou imagem) trocando sozinhos, setas, contador ("3 / 500") e pausa; respeita "menos movimento". |
+| `CarrosselBanner.tsx` | Slides (vídeo e/ou imagem) trocando sozinhos, setas, contador ("3 / 500") e pausa; transição suave só com as animações ligadas. |
 | `RodapePadrao.tsx` | Mensagem e botões de ação. |
 | `RelogioData.tsx` | Dia da semana, data e hora; atualiza a cada 15 s. |
 | `index.ts` | Ponto único de importação (`@/layoutpadrao`). |
@@ -61,7 +61,7 @@ O último item do menu da `HomeNova` depende do `AcessoProvider`: **Login** (vai
 
 ## Carrossel da Home
 
-Desde 2026-11-27 a Home piloto mostra os slides do backend: `components/pages/useSlidesHome.ts` busca `GET /api/slides/search?id_empresas=0&ativo=1` (os padrão) e entrega ao `CarrosselBanner`. Cada item tem vídeo, imagem ou os dois (lado a lado; um sob o outro em tela estreita), título, descrição e o tempo próprio (`duracao_s`). Vídeo toca sem som, em repetição, e para junto com o carrossel. Relógio (regra da dona, 2026-11-27): troca a cada 15 s; usar o mouse ou o teclado no carrossel interrompe; parado e sem uso por 30 s (inclusive pelo botão de pausa), volta sozinho; sair com o mouse volta na hora, salvo se pausado no botão. Com "menos movimento" não volta sozinho. Sem slides, carregando ou com erro, aparece uma mensagem. Ordem por `id`: o sorteio ainda não existe. Ver `../../proj-full-stack-backend/docs/carrossel-home.md`.
+Desde 2026-11-27 a Home piloto mostra os slides do backend: `components/pages/useSlidesHome.ts` busca `GET /api/slides/search?id_empresas=0&ativo=1` (os padrão) e entrega ao `CarrosselBanner`. Cada item tem vídeo, imagem ou os dois (lado a lado; um sob o outro em tela estreita), título e descrição. Vídeo toca sem som, em repetição, e para junto com o carrossel. Relógio (regra da dona, 2026-11-27): troca a cada 5 s (o campo `duracao_s` do banco não é usado pela Home); usar o mouse ou o teclado no carrossel interrompe; parado e sem uso por 30 s (inclusive pelo botão de pausa), volta sozinho; sair com o mouse volta na hora, salvo se pausado no botão. Troca sozinho mesmo com as animações do Windows desligadas (só sai a transição suave). Sem slides, carregando ou com erro, aparece uma mensagem. Ordem por `id`: o sorteio ainda não existe. Ver `../../proj-full-stack-backend/docs/carrossel-home.md`.
 
 ## Pendências
 
@@ -69,5 +69,5 @@ Desde 2026-11-27 a Home piloto mostra os slides do backend: `components/pages/us
 - O Switch mantém as cores fixas do header antigo (`#21ba02` e `#fa140c`, que indicam ligado e desligado). A regra 3.5 pede cor só por tema; falta decidir se viram tokens.
 - A faixa do cabeçalho usa `headerBackground`, que no tema escuro é cinza claro (`#7e7b7b`); ajustar se o visual não agradar.
 - Ligar o menu aos módulos reais conforme as rotas existirem (hoje só `/modulos/visitante` e `/modulos/config`).
-- Carrossel: falta o sorteio e escolher os slides pela empresa. A mensagem de erro e "menos movimento" não foram testados.
+- Carrossel: falta o sorteio e escolher os slides pela empresa. A mensagem de erro não foi testada.
 - Os botões de ajuda e do rodapé da Home piloto só mostram mensagem; a lógica de cada tela virá com os testes.
