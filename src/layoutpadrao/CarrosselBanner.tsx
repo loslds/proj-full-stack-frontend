@@ -5,8 +5,10 @@
 // título e descrição. Quem busca os itens é a página; o componente só mostra.
 // Acessibilidade:
 //   - botão de pausa/continuar, setas e bolinhas para escolher o slide;
-//   - pausa sozinho (troca e vídeo) quando o mouse ou o foco estão em cima;
-//   - se o usuário pediu "menos movimento" no sistema, começa pausado.
+//   - usar o mouse ou o teclado em cima dele interrompe o relógio (e o vídeo);
+//   - parado há 30 s sem uso, volta sozinho a trocar de 15 em 15 s;
+//   - se o usuário pediu "menos movimento" no sistema, começa pausado e não
+//     volta sozinho.
 
 import React from 'react';
 import styled from 'styled-components';
@@ -25,6 +27,8 @@ interface PropsCarrosselBanner {
   itens: ItemCarrossel[];
   /** Tempo usado quando o item não informa o seu. */
   intervaloMs?: number;
+  /** Parado e sem uso por este tempo, o carrossel volta a andar sozinho. */
+  retomadaMs?: number;
 }
 
 /** O usuário pediu menos animação no sistema operacional? */
@@ -218,18 +222,28 @@ const VideoSlide: React.FC<{ src: string; titulo: string; tocando: boolean }> = 
 
 export const CarrosselBanner: React.FC<PropsCarrosselBanner> = ({
   itens,
-  intervaloMs = 6000,
+  intervaloMs = 15000,
+  retomadaMs = 30000,
 }) => {
   const [posicao, setAtual] = React.useState(0);
   // Pausa escolhida pelo usuário (botão). Começa pausado se pediu menos movimento.
   const [pausado, setPausado] = React.useState(prefereMenosMovimento);
-  // Pausa temporária: mouse ou foco em cima do carrossel.
+  // Pausa temporária: mouse ou teclado em uso no carrossel.
   const [emUso, setEmUso] = React.useState(false);
+  // Segundo do último uso: reinicia a contagem para voltar a andar.
+  const [ultimoUso, setUltimoUso] = React.useState(0);
+
+  const usar = () => {
+    setEmUso(true);
+    // em segundos: mover o mouse não redesenha a tela a cada pixel
+    setUltimoUso(Math.floor(Date.now() / 1000));
+  };
 
   const total = itens.length;
   // se a lista encolher, não aponta para um item que não existe mais
   const atual = posicao < total ? posicao : 0;
-  const tocando = !pausado && !emUso;
+  const parado = pausado || emUso;
+  const tocando = !parado;
   const duracao = itens[atual]?.duracaoMs ?? intervaloMs;
 
   const irPara = React.useCallback(
@@ -244,15 +258,28 @@ export const CarrosselBanner: React.FC<PropsCarrosselBanner> = ({
     return () => window.clearTimeout(t);
   }, [tocando, total, atual, duracao]);
 
+  // Parado e sem uso: volta sozinho (inclusive se foi pausado no botão).
+  React.useEffect(() => {
+    if (!parado || prefereMenosMovimento()) return;
+    const t = window.setTimeout(() => {
+      setPausado(false);
+      setEmUso(false);
+    }, retomadaMs);
+    return () => window.clearTimeout(t);
+  }, [parado, ultimoUso, retomadaMs]);
+
   if (total === 0) return null;
 
   return (
     <Caixa
       aria-roledescription="carrossel"
       aria-label="Trabalhos em destaque"
-      onMouseEnter={() => setEmUso(true)}
+      onMouseEnter={usar}
+      onMouseMove={usar}
+      onMouseDown={usar}
       onMouseLeave={() => setEmUso(false)}
-      onFocus={() => setEmUso(true)}
+      onFocus={usar}
+      onKeyDown={usar}
       onBlur={() => setEmUso(false)}
     >
       {itens.map((item, i) => {
@@ -294,7 +321,11 @@ export const CarrosselBanner: React.FC<PropsCarrosselBanner> = ({
               type="button"
               aria-label={pausado ? 'Continuar troca automática' : 'Pausar troca automática'}
               title={pausado ? 'Continuar' : 'Pausar'}
-              onClick={() => setPausado((p) => !p)}
+              onClick={() => {
+                // "Continuar" volta na hora, mesmo com o mouse em cima
+                if (pausado) setEmUso(false);
+                setPausado(!pausado);
+              }}
             >
               {pausado ? '▶' : '❚❚'}
             </BotaoPausa>

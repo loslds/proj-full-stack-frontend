@@ -61,7 +61,7 @@ O último item do menu da `HomeNova` depende do `AcessoProvider`: **Login** (vai
 
 ## Carrossel da Home
 
-Desde 2026-11-27 a Home piloto mostra os slides do backend: `components/pages/useSlidesHome.ts` busca `GET /api/slides/search?id_empresas=0&ativo=1` (os padrão) e entrega ao `CarrosselBanner`. Cada item tem vídeo, imagem ou os dois (lado a lado; um sob o outro em tela estreita), título, descrição e o tempo próprio (`duracao_s`). Vídeo toca sem som, em repetição, e para junto com o carrossel (mouse, foco ou botão de pausa). Sem slides, carregando ou com erro, aparece uma mensagem. Ordem por `id`: o sorteio ainda não existe. Ver `../../proj-full-stack-backend/docs/carrossel-home.md`.
+Desde 2026-11-27 a Home piloto mostra os slides do backend: `components/pages/useSlidesHome.ts` busca `GET /api/slides/search?id_empresas=0&ativo=1` (os padrão) e entrega ao `CarrosselBanner`. Cada item tem vídeo, imagem ou os dois (lado a lado; um sob o outro em tela estreita), título, descrição e o tempo próprio (`duracao_s`). Vídeo toca sem som, em repetição, e para junto com o carrossel. Relógio (regra da dona, 2026-11-27): troca a cada 15 s; usar o mouse ou o teclado no carrossel interrompe; parado e sem uso por 30 s (inclusive pelo botão de pausa), volta sozinho; sair com o mouse volta na hora, salvo se pausado no botão. Com "menos movimento" não volta sozinho. Sem slides, carregando ou com erro, aparece uma mensagem. Ordem por `id`: o sorteio ainda não existe. Ver `../../proj-full-stack-backend/docs/carrossel-home.md`.
 
 ## Pendências
 
