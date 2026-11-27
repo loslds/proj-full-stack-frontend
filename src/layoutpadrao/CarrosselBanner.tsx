@@ -6,7 +6,8 @@
 // Acessibilidade:
 //   - botão de pausa/continuar, setas e contador ("3 / 500");
 //   - usar o mouse ou o teclado em cima dele interrompe o relógio (e o vídeo);
-//   - parado há 30 s sem uso, volta sozinho a trocar de 5 em 5 s;
+//   - cada slide fica 15 s se tem vídeo e 5 s se tem só imagem;
+//   - parado há 30 s sem uso, volta sozinho a trocar;
 //   - troca sozinho mesmo com as animações do sistema desligadas (decisão da
 //     dona); nesse caso só a transição suave é retirada.
 
@@ -23,8 +24,10 @@ export interface ItemCarrossel {
 
 interface PropsCarrosselBanner {
   itens: ItemCarrossel[];
-  /** Tempo de cada slide na tela. */
-  intervaloMs?: number;
+  /** Tempo na tela de um slide só com imagem. */
+  imagemMs?: number;
+  /** Tempo na tela de um slide com vídeo. */
+  videoMs?: number;
   /** Parado e sem uso por este tempo, o carrossel volta a andar sozinho. */
   retomadaMs?: number;
 }
@@ -204,7 +207,8 @@ const VideoSlide: React.FC<{ src: string; titulo: string; tocando: boolean }> = 
 
 export const CarrosselBanner: React.FC<PropsCarrosselBanner> = ({
   itens,
-  intervaloMs = 5000,
+  imagemMs = 5000,
+  videoMs = 15000,
   retomadaMs = 30000,
 }) => {
   const [posicao, setAtual] = React.useState(0);
@@ -224,6 +228,7 @@ export const CarrosselBanner: React.FC<PropsCarrosselBanner> = ({
   const total = itens.length;
   // se a lista encolher, não aponta para um item que não existe mais
   const atual = posicao < total ? posicao : 0;
+  const duracao = itens[atual]?.video ? videoMs : imagemMs;
   const parado = pausado || emUso;
   const tocando = !parado;
 
@@ -235,9 +240,9 @@ export const CarrosselBanner: React.FC<PropsCarrosselBanner> = ({
   // Troca sozinho enquanto não está parado.
   React.useEffect(() => {
     if (!tocando || total < 2) return;
-    const t = window.setTimeout(() => setAtual((atual + 1) % total), intervaloMs);
+    const t = window.setTimeout(() => setAtual((atual + 1) % total), duracao);
     return () => window.clearTimeout(t);
-  }, [tocando, total, atual, intervaloMs]);
+  }, [tocando, total, atual, duracao]);
 
   // Parado e sem uso: volta sozinho (inclusive se foi pausado no botão).
   React.useEffect(() => {
