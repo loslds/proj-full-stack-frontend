@@ -4,7 +4,7 @@
 // Cada item tem vídeo, imagem ou os dois (vídeo com a imagem ao lado), mais
 // título e descrição. Quem busca os itens é a página; o componente só mostra.
 // Acessibilidade:
-//   - botão de pausa/continuar, setas e bolinhas para escolher o slide;
+//   - botão de pausa/continuar, setas e contador ("3 / 500");
 //   - usar o mouse ou o teclado em cima dele interrompe o relógio (e o vídeo);
 //   - parado há 30 s sem uso, volta sozinho a trocar de 15 em 15 s;
 //   - se o usuário pediu "menos movimento" no sistema, começa pausado e não
@@ -51,7 +51,7 @@ const Caixa = styled.section`
   background: ${({ theme }) => theme.colors.backgroundColorAlt};
 `;
 
-/** Todos os slides ficam empilhados; só o atual aparece (troca suave). */
+/** Os slides ficam empilhados; só o atual aparece (troca suave). */
 const Slide = styled.figure<{ $ativo: boolean }>`
   position: absolute;
   inset: 0;
@@ -148,15 +148,12 @@ const BotaoSeta = styled.button<{ $lado: 'esq' | 'dir' }>`
   }
 `;
 
-/** Faixa de baixo: pausa à esquerda das bolinhas, no canto direito. */
+/** Faixa de baixo: pausa à esquerda do contador, no canto direito. */
 const Controles = styled.div`
   position: absolute;
   right: 8px;
   bottom: 8px;
-  max-width: calc(100% - 16px);
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
   align-items: center;
   gap: 8px;
   padding: 4px 8px;
@@ -181,19 +178,11 @@ const BotaoPausa = styled.button`
   }
 `;
 
-const Bolinha = styled.button<{ $ativa: boolean }>`
-  width: 10px;
-  height: 10px;
-  padding: 0;
-  border: 1px solid ${({ theme }) => theme.colors.textColor};
-  border-radius: 50%;
-  background: ${({ $ativa, theme }) => ($ativa ? theme.colors.textColor : 'transparent')};
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.textColor};
-    outline-offset: 2px;
-  }
+/** Posição atual e total: cabe com qualquer quantidade de slides. */
+const Contador = styled.span`
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: ${({ theme }) => theme.colors.textColor};
 `;
 
 // ------------------------------------------------------------
@@ -282,9 +271,10 @@ export const CarrosselBanner: React.FC<PropsCarrosselBanner> = ({
       onKeyDown={usar}
       onBlur={() => setEmUso(false)}
     >
+      {/* só o atual e os vizinhos vão para a tela, mesmo com centenas de slides */}
       {itens.map((item, i) => {
-        // carrega só o slide atual e os vizinhos
         const perto = [atual, (atual + 1) % total, (atual - 1 + total) % total].includes(i);
+        if (!perto) return null;
 
         return (
           <Slide
@@ -294,10 +284,10 @@ export const CarrosselBanner: React.FC<PropsCarrosselBanner> = ({
             aria-label={`Slide ${i + 1} de ${total}`}
           >
             <Midias>
-              {perto && item.video && (
+              {item.video && (
                 <VideoSlide src={item.video} titulo={item.titulo} tocando={i === atual && tocando} />
               )}
-              {perto && item.imagem && <img src={item.imagem} alt={item.titulo} />}
+              {item.imagem && <img src={item.imagem} alt={item.titulo} />}
             </Midias>
             <Legenda>
               <strong>{item.titulo}</strong>
@@ -329,16 +319,9 @@ export const CarrosselBanner: React.FC<PropsCarrosselBanner> = ({
             >
               {pausado ? '▶' : '❚❚'}
             </BotaoPausa>
-            {itens.map((item, i) => (
-              <Bolinha
-                key={item.id}
-                type="button"
-                $ativa={i === atual}
-                aria-label={`Ir para o slide ${i + 1}`}
-                aria-current={i === atual}
-                onClick={() => irPara(i)}
-              />
-            ))}
+            <Contador aria-label={`Slide ${atual + 1} de ${total}`}>
+              {atual + 1} / {total}
+            </Contador>
           </Controles>
         </>
       )}

@@ -35,7 +35,7 @@ Havia ~40 arquivos `Hearder*` (4.264 linhas) e ~40 `Layout*` (3.562 linhas) quas
 | `LayoutPadrao.tsx` | Junta cabeçalho, barra do menu, conteúdo, rodapé e menu lateral. |
 | `HeaderPadrao.tsx` | Faixa do topo e cabeçalho (logo, título, extras, Switch). |
 | `MenuGaveta.tsx` | Menu lateral com a lógica de fechar, foco e rolagem; item de ajuda no fim. |
-| `CarrosselBanner.tsx` | Slides (vídeo e/ou imagem) trocando sozinhos, setas, bolinhas e pausa; respeita "menos movimento". |
+| `CarrosselBanner.tsx` | Slides (vídeo e/ou imagem) trocando sozinhos, setas, contador ("3 / 500") e pausa; respeita "menos movimento". |
 | `RodapePadrao.tsx` | Mensagem e botões de ação. |
 | `RelogioData.tsx` | Dia da semana, data e hora; atualiza a cada 15 s. |
 | `index.ts` | Ponto único de importação (`@/layoutpadrao`). |
