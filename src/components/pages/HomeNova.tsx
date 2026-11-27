@@ -20,6 +20,8 @@ import dark from '@/themes/dark';
 import { LayoutPadrao, CarrosselBanner } from '@/layoutpadrao';
 import type { ConfigPagina, ItemMenu } from '@/layoutpadrao';
 import { useSlidesHome } from './useSlidesHome';
+import { FiltroSlides } from './FiltroSlides';
+import { filtrarSlides, type TipoSlide } from './filtrarSlides';
 
 import lgSistema from '@/assets/defaults/lg/lg_def_ope_sistema.svg';
 import btnVisitante from '@/assets/defaults/btn/btn_def_mod_c_visitantes.svg';
@@ -55,6 +57,8 @@ const HomeNova: React.FC = () => {
   const { state, dispatch } = useAcessoContext();
   // Slides do carrossel, vindos do backend.
   const { itens: slides, situacao: situacaoSlides } = useSlidesHome();
+  // Filtro dos destaques por tipo de mídia (null = todos).
+  const [filtro, setFiltro] = React.useState<TipoSlide | null>(null);
   // Janelas: abortar a chave-master e dados do usuário logado.
   const [abortarMaster, setAbortarMaster] = React.useState(false);
   const [dadosUsuario, setDadosUsuario] = React.useState(false);
@@ -144,7 +148,11 @@ const HomeNova: React.FC = () => {
       >
         <Saudacao>Bem-vindo à HOME.</Saudacao>
         {slides.length > 0 ? (
-          <CarrosselBanner itens={slides} />
+          <>
+            <FiltroSlides itens={slides} selecionado={filtro} onSelecionar={setFiltro} />
+            {/* a key faz o carrossel recomeçar do primeiro ao trocar o filtro */}
+            <CarrosselBanner key={filtro ?? 'todos'} itens={filtrarSlides(slides, filtro)} />
+          </>
         ) : (
           <Saudacao role="status">
             {situacaoSlides === 'carregando' && 'Carregando os destaques...'}
