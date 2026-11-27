@@ -1,25 +1,29 @@
 // C:\repository\proj-full-stack-frontend\src\layoutpadrao\CarrosselBanner.tsx
 //
-// CARROSSEL de banner da Home: várias imagens trocando sozinhas.
-// Recebe só uma lista de imagens (url + legenda). Hoje a lista é temporária;
-// depois virá do backend (imagens da empresa, sorteadas), sem mudar este componente.
+// CARROSSEL de banner da Home: slides trocando sozinhos.
+// Cada item tem vídeo, imagem ou os dois (vídeo com a imagem ao lado), mais
+// título e descrição. Quem busca os itens é a página; o componente só mostra.
 // Acessibilidade:
-//   - botão de pausa/continuar, setas e bolinhas para escolher a imagem;
-//   - pausa sozinho quando o mouse ou o foco estão em cima;
-//   - se o usuário pediu "menos movimento" no sistema, NÃO troca sozinho.
+//   - botão de pausa/continuar, setas e bolinhas para escolher o slide;
+//   - pausa sozinho (troca e vídeo) quando o mouse ou o foco estão em cima;
+//   - se o usuário pediu "menos movimento" no sistema, começa pausado.
 
 import React from 'react';
 import styled from 'styled-components';
 
-export interface ImagemCarrossel {
+export interface ItemCarrossel {
   id: string | number;
-  url: string;
-  legenda?: string;
+  titulo: string;
+  descricao?: string;
+  imagem?: string;
+  video?: string;
+  /** Tempo na tela, em milissegundos. */
+  duracaoMs?: number;
 }
 
 interface PropsCarrosselBanner {
-  imagens: ImagemCarrossel[];
-  /** Tempo entre as trocas, em milissegundos. */
+  itens: ItemCarrossel[];
+  /** Tempo usado quando o item não informa o seu. */
   intervaloMs?: number;
 }
 
@@ -32,48 +36,86 @@ const prefereMenosMovimento = () =>
 // Estilos (cores só pelo tema)
 // ------------------------------------------------------------
 
-/** Altura proporcional e limitada: a página não "pula" a cada troca. */
+/** Altura fixa por tamanho de tela: a página não "pula" a cada troca. */
 const Caixa = styled.section`
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 5;
-  min-height: 160px;
-  max-height: 360px;
+  height: clamp(320px, 58vh, 520px);
   overflow: hidden;
   border: 1px solid ${({ theme }) => theme.colors.borderColor};
   border-radius: 8px;
   background: ${({ theme }) => theme.colors.backgroundColorAlt};
 `;
 
-/** Todas as imagens ficam empilhadas; só a atual aparece (troca suave). */
+/** Todos os slides ficam empilhados; só o atual aparece (troca suave). */
 const Slide = styled.figure<{ $ativo: boolean }>`
   position: absolute;
   inset: 0;
   margin: 0;
+  /* o espaço de baixo é dos controles */
+  padding: 16px 52px 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   opacity: ${({ $ativo }) => ($ativo ? 1 : 0)};
   visibility: ${({ $ativo }) => ($ativo ? 'visible' : 'hidden')};
   transition: opacity 0.6s ease, visibility 0.6s ease;
 
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
 `;
 
+/** Vídeo e imagem lado a lado, sem cortar nenhum dos dois. */
+const Midias = styled.div`
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+
+  video,
+  img {
+    min-width: 0;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+  video {
+    height: 100%;
+  }
+
+  /* tela estreita: um embaixo do outro, para não ficarem minúsculos */
+  @media (max-width: 600px) {
+    flex-direction: column;
+    gap: 8px;
+
+    video,
+    img {
+      flex: 0 1 auto;
+      min-height: 0;
+    }
+    video {
+      flex: 1 1 0;
+      height: auto;
+    }
+  }
+`;
+
 const Legenda = styled.figcaption`
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 8px 16px 8px 16px;
+  max-width: 100%;
+  text-align: center;
   font-size: 14px;
-  color: #fff;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
+  color: ${({ theme }) => theme.colors.textColor};
+
+  strong {
+    display: block;
+    font-size: 18px;
+  }
 `;
 
 const BotaoSeta = styled.button<{ $lado: 'esq' | 'dir' }>`
@@ -107,7 +149,10 @@ const Controles = styled.div`
   position: absolute;
   right: 8px;
   bottom: 8px;
+  max-width: calc(100% - 16px);
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 8px;
   padding: 4px 8px;
@@ -148,61 +193,99 @@ const Bolinha = styled.button<{ $ativa: boolean }>`
 `;
 
 // ------------------------------------------------------------
-// Componente
+// Componentes
 // ------------------------------------------------------------
 
+/** Vídeo sem som, em repetição; para junto com o carrossel. */
+const VideoSlide: React.FC<{ src: string; titulo: string; tocando: boolean }> = ({
+  src,
+  titulo,
+  tocando,
+}) => {
+  const ref = React.useRef<HTMLVideoElement>(null);
+
+  React.useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    // o React não garante o atributo "muted", exigido para tocar sozinho
+    video.muted = true;
+    if (tocando) video.play().catch(() => {});
+    else video.pause();
+  }, [tocando]);
+
+  return <video ref={ref} src={src} aria-label={titulo} muted loop playsInline preload="auto" />;
+};
+
 export const CarrosselBanner: React.FC<PropsCarrosselBanner> = ({
-  imagens,
+  itens,
   intervaloMs = 6000,
 }) => {
-  const [atual, setAtual] = React.useState(0);
+  const [posicao, setAtual] = React.useState(0);
   // Pausa escolhida pelo usuário (botão). Começa pausado se pediu menos movimento.
   const [pausado, setPausado] = React.useState(prefereMenosMovimento);
   // Pausa temporária: mouse ou foco em cima do carrossel.
   const [emUso, setEmUso] = React.useState(false);
 
-  const total = imagens.length;
+  const total = itens.length;
+  // se a lista encolher, não aponta para um item que não existe mais
+  const atual = posicao < total ? posicao : 0;
+  const tocando = !pausado && !emUso;
+  const duracao = itens[atual]?.duracaoMs ?? intervaloMs;
+
   const irPara = React.useCallback(
     (i: number) => setAtual(total === 0 ? 0 : (i + total) % total),
     [total],
   );
 
-  // Troca sozinho enquanto não está pausado.
+  // Troca sozinho enquanto não está pausado, respeitando o tempo de cada item.
   React.useEffect(() => {
-    if (pausado || emUso || total < 2) return;
-    const t = window.setInterval(() => setAtual((a) => (a + 1) % total), intervaloMs);
-    return () => window.clearInterval(t);
-  }, [pausado, emUso, total, intervaloMs]);
+    if (!tocando || total < 2) return;
+    const t = window.setTimeout(() => setAtual((atual + 1) % total), duracao);
+    return () => window.clearTimeout(t);
+  }, [tocando, total, atual, duracao]);
 
   if (total === 0) return null;
 
   return (
     <Caixa
       aria-roledescription="carrossel"
-      aria-label="Imagens do sistema"
+      aria-label="Trabalhos em destaque"
       onMouseEnter={() => setEmUso(true)}
       onMouseLeave={() => setEmUso(false)}
       onFocus={() => setEmUso(true)}
       onBlur={() => setEmUso(false)}
     >
-      {imagens.map((img, i) => (
-        <Slide
-          key={img.id}
-          $ativo={i === atual}
-          aria-hidden={i !== atual}
-          aria-label={`Imagem ${i + 1} de ${total}`}
-        >
-          <img src={img.url} alt={img.legenda ?? ''} />
-          {img.legenda && <Legenda>{img.legenda}</Legenda>}
-        </Slide>
-      ))}
+      {itens.map((item, i) => {
+        // carrega só o slide atual e os vizinhos
+        const perto = [atual, (atual + 1) % total, (atual - 1 + total) % total].includes(i);
+
+        return (
+          <Slide
+            key={item.id}
+            $ativo={i === atual}
+            aria-hidden={i !== atual}
+            aria-label={`Slide ${i + 1} de ${total}`}
+          >
+            <Midias>
+              {perto && item.video && (
+                <VideoSlide src={item.video} titulo={item.titulo} tocando={i === atual && tocando} />
+              )}
+              {perto && item.imagem && <img src={item.imagem} alt={item.titulo} />}
+            </Midias>
+            <Legenda>
+              <strong>{item.titulo}</strong>
+              {item.descricao}
+            </Legenda>
+          </Slide>
+        );
+      })}
 
       {total > 1 && (
         <>
-          <BotaoSeta type="button" $lado="esq" aria-label="Imagem anterior" onClick={() => irPara(atual - 1)}>
+          <BotaoSeta type="button" $lado="esq" aria-label="Slide anterior" onClick={() => irPara(atual - 1)}>
             ‹
           </BotaoSeta>
-          <BotaoSeta type="button" $lado="dir" aria-label="Próxima imagem" onClick={() => irPara(atual + 1)}>
+          <BotaoSeta type="button" $lado="dir" aria-label="Próximo slide" onClick={() => irPara(atual + 1)}>
             ›
           </BotaoSeta>
 
@@ -215,12 +298,12 @@ export const CarrosselBanner: React.FC<PropsCarrosselBanner> = ({
             >
               {pausado ? '▶' : '❚❚'}
             </BotaoPausa>
-            {imagens.map((img, i) => (
+            {itens.map((item, i) => (
               <Bolinha
-                key={img.id}
+                key={item.id}
                 type="button"
                 $ativa={i === atual}
-                aria-label={`Ir para a imagem ${i + 1}`}
+                aria-label={`Ir para o slide ${i + 1}`}
                 aria-current={i === atual}
                 onClick={() => irPara(i)}
               />

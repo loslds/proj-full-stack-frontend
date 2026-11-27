@@ -18,7 +18,8 @@ import { CardHlpBtnLoginModPage } from '@/cards/CardHlpBtnLoginModPage';
 import light from '@/themes/light';
 import dark from '@/themes/dark';
 import { LayoutPadrao, CarrosselBanner } from '@/layoutpadrao';
-import type { ConfigPagina, ImagemCarrossel, ItemMenu } from '@/layoutpadrao';
+import type { ConfigPagina, ItemMenu } from '@/layoutpadrao';
+import { useSlidesHome } from './useSlidesHome';
 
 import lgSistema from '@/assets/defaults/lg/lg_def_ope_sistema.svg';
 import btnVisitante from '@/assets/defaults/btn/btn_def_mod_c_visitantes.svg';
@@ -44,28 +45,6 @@ const Saudacao = styled.p`
   margin: 0 0 16px;
 `;
 
-/**
- * Imagens TEMPORÁRIAS só para ver o carrossel. Cada uma é um SVG gerado aqui
- * mesmo. Depois esta lista vem do backend (imagens da empresa, sorteadas).
- */
-const slideTemporario = (n: number, cor1: string, cor2: string): ImagemCarrossel => {
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500">` +
-    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
-    `<stop offset="0" stop-color="${cor1}"/><stop offset="1" stop-color="${cor2}"/>` +
-    `</linearGradient></defs><rect width="1600" height="500" fill="url(#g)"/>` +
-    `<text x="800" y="270" font-family="sans-serif" font-size="72" fill="#fff" text-anchor="middle">Imagem ${n} (temporária)</text>` +
-    `</svg>`;
-  return { id: n, url: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`, legenda: `Legenda da imagem ${n}` };
-};
-
-const IMAGENS_TEMPORARIAS: ImagemCarrossel[] = [
-  slideTemporario(1, '#b3261e', '#5c1410'),
-  slideTemporario(2, '#1f5fa8', '#0c2a4d'),
-  slideTemporario(3, '#2e7d32', '#103d13'),
-  slideTemporario(4, '#6a4c93', '#2c1d45'),
-];
-
 // ------------------------------------------------------------
 // Página
 // ------------------------------------------------------------
@@ -74,6 +53,8 @@ const HomeNova: React.FC = () => {
   const navigate = useNavigate();
   // Estado de acesso do sistema (login e chave-master), vindo do AcessoProvider.
   const { state, dispatch } = useAcessoContext();
+  // Slides do carrossel, vindos do backend.
+  const { itens: slides, situacao: situacaoSlides } = useSlidesHome();
   // Janelas: abortar a chave-master e dados do usuário logado.
   const [abortarMaster, setAbortarMaster] = React.useState(false);
   const [dadosUsuario, setDadosUsuario] = React.useState(false);
@@ -162,7 +143,15 @@ const HomeNova: React.FC = () => {
         mensagem={mensagem}
       >
         <Saudacao>Bem-vindo à HOME.</Saudacao>
-        <CarrosselBanner imagens={IMAGENS_TEMPORARIAS} />
+        {slides.length > 0 ? (
+          <CarrosselBanner itens={slides} />
+        ) : (
+          <Saudacao role="status">
+            {situacaoSlides === 'carregando' && 'Carregando os destaques...'}
+            {situacaoSlides === 'erro' && 'Não foi possível carregar os destaques.'}
+            {situacaoSlides === 'pronto' && 'Nenhum destaque para mostrar.'}
+          </Saudacao>
+        )}
       </LayoutPadrao>
 
       {/* Abortar a chave-master: pede confirmação antes de sair do modo master. */}
