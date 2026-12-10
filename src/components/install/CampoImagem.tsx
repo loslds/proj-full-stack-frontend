@@ -1,6 +1,6 @@
-// C:\repository\proj-full-stack-frontend\src\components\install\CampoLogo.tsx
+// C:\repository\proj-full-stack-frontend\src\components\install\CampoImagem.tsx
 //
-// Escolha do logo da empresa. PNG ou JPG é reduzido (até 600 x 300) e colocado
+// Escolha do logo da empresa ou da foto do usuário. PNG ou JPG é reduzido (até 600 x 300) e colocado
 // dentro de um SVG, que é o formato das imagens do sistema.
 
 import React from 'react';
@@ -26,11 +26,12 @@ async function paraSvg(arquivo: File): Promise<string> {
 }
 
 interface Props {
+  rotulo: string;
   svg: string;
   onEscolher: (svg: string) => void;
 }
 
-export const CampoLogo: React.FC<Props> = ({ svg, onEscolher }) => {
+export const CampoImagem: React.FC<Props> = ({ rotulo, svg, onEscolher }) => {
   const [erro, setErro] = React.useState('');
 
   const escolher = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -46,10 +47,10 @@ export const CampoLogo: React.FC<Props> = ({ svg, onEscolher }) => {
 
   return (
     <label className="inteiro">
-      Logo da empresa
+      {rotulo}
       <input type="file" accept="image/png,image/jpeg,image/svg+xml" onChange={escolher} />
       {erro && <span role="alert">{erro}</span>}
-      {svg && <img src={comoImagem(svg)} alt="Logo escolhido" style={{ maxWidth: 220, maxHeight: 110, alignSelf: 'flex-start' }} />}
+      {svg && <img src={comoImagem(svg)} alt={rotulo} style={{ maxWidth: 220, maxHeight: 110, alignSelf: 'flex-start' }} />}
     </label>
   );
 };

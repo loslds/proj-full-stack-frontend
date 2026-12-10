@@ -35,13 +35,17 @@ export interface DadosUsuario {
   senha: string;
   confirma: string;
   pin: string;
+  /** foto nova (SVG), vazio = manter */
+  foto: string;
+  /** foto já gravada */
+  foto_atual: string;
 }
 
 /** O que o backend devolve: null = etapa ainda não gravada. */
 export interface CadastroInicial {
   empresa: Partial<DadosEmpresa> | null;
   cadastro: Partial<DadosResponsavel> | null;
-  usuario: { identificador: string; temPin: boolean } | null;
+  usuario: { identificador: string; temPin: boolean; foto_atual: string } | null;
 }
 
 export type Etapa = 'empresa' | 'cadastro' | 'usuario';

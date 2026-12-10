@@ -124,7 +124,7 @@ const Resgate = styled.button`
 
 interface RespostaLogin {
   token: string;
-  usuario: { id: number; nome: string };
+  usuario: { foto: string; id: number; nome: string };
   empresa: { id: number; nome: string; fantasy: string; logo: string };
 }
 
@@ -198,6 +198,12 @@ const LoginInst: React.FC = () => {
       dispatch({ type: 'id_emp', payload: data.empresa.id });
       dispatch({ type: 'nomeemp', payload: data.empresa.nome });
       dispatch({ type: 'fantemp', payload: data.empresa.fantasy });
+      const { foto } = data.usuario;
+      dispatch({ type: 'id_img_user', payload: foto ? data.usuario.id : 0 });
+      dispatch({
+        type: 'img_svg_user',
+        payload: foto ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(foto)}` : '',
+      });
       const { logo } = data.empresa;
       dispatch({ type: 'id_logo_emp', payload: logo ? data.empresa.id : 0 });
       dispatch({

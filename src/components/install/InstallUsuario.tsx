@@ -2,16 +2,23 @@
 
 import React from 'react';
 
+import { CampoImagem } from './CampoImagem';
 import { TelaInstalacao } from './TelaInstalacao';
 import type { CadastroInicial, DadosUsuario } from './tipos';
 
 const InstallUsuario: React.FC = () => {
-  const [dados, setDados] = React.useState<DadosUsuario>({ identificador: '', senha: '', confirma: '', pin: '' });
+  const [dados, setDados] = React.useState<DadosUsuario>({
+    identificador: '', senha: '', confirma: '', pin: '', foto: '', foto_atual: '',
+  });
   const [alterada, setAlterada] = React.useState(false);
 
   const carregar = React.useCallback(
     (d: CadastroInicial) =>
-      setDados((atual) => ({ ...atual, identificador: d.usuario?.identificador ?? atual.identificador })),
+      setDados((atual) => ({
+        ...atual,
+        identificador: d.usuario?.identificador ?? atual.identificador,
+        foto_atual: d.usuario?.foto_atual ?? '',
+      })),
     [],
   );
 
@@ -28,11 +35,11 @@ const InstallUsuario: React.FC = () => {
       montarCorpo={() =>
         dados.senha !== dados.confirma
           ? 'A senha e a confirmação estão diferentes.'
-          : { identificador: dados.identificador, senha: dados.senha, pin: dados.pin }
+          : { identificador: dados.identificador, senha: dados.senha, pin: dados.pin, foto: dados.foto }
       }
       alterada={alterada}
       onEnviado={() => {
-        setDados((a) => ({ ...a, senha: '', confirma: '', pin: '' }));
+        setDados((a) => ({ ...a, senha: '', confirma: '', pin: '', foto: '' }));
         setAlterada(false);
       }}
     >
@@ -54,6 +61,8 @@ const InstallUsuario: React.FC = () => {
             PIN (opcional, mínimo 4)
             <input type="password" minLength={4} autoComplete="new-password" value={dados.pin} onChange={(e) => mudar({ pin: e.target.value })} />
           </label>
+          <CampoImagem rotulo="Foto do usuário" svg={dados.foto || dados.foto_atual} onEscolher={(foto) => mudar({ foto })} />
+          <p className="inteiro">Este usuário é o Administrador: terá acesso a todos os módulos.</p>
         </>
       )}
     </TelaInstalacao>

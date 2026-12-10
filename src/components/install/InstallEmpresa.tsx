@@ -5,7 +5,7 @@ import api_adm from '@/api/api_adm';
 
 import { TelaInstalacao } from './TelaInstalacao';
 import { CamposContato } from './CamposContato';
-import { CampoLogo } from './CampoLogo';
+import { CampoImagem } from './CampoImagem';
 import { contatoVazio, type CadastroInicial, type DadosEmpresa } from './tipos';
 
 const InstallEmpresa: React.FC = () => {
@@ -72,7 +72,7 @@ const InstallEmpresa: React.FC = () => {
             <input required inputMode="numeric" maxLength={18} value={dados.documento} onChange={(e) => mudar({ documento: e.target.value })} />
           </label>
           <CamposContato dados={dados} emailObrigatorio onMudar={mudar} />
-          <CampoLogo svg={dados.logo || dados.logo_atual} onEscolher={(logo) => mudar({ logo })} />
+          <CampoImagem rotulo="Logo da empresa" svg={dados.logo || dados.logo_atual} onEscolher={(logo) => mudar({ logo })} />
         </>
       )}
     </TelaInstalacao>

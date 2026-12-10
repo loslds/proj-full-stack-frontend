@@ -21,5 +21,7 @@ export function logoutLogin(dispatch: Dispatch<AcessoAction>) {
   dispatch({ type: "fantemp", payload: "" });
   dispatch({ type: "id_logo_emp", payload: 0 });
   dispatch({ type: "logo_svg_emp", payload: "" });
+  dispatch({ type: "id_img_user", payload: 0 });
+  dispatch({ type: "img_svg_user", payload: "" });
 }
 
