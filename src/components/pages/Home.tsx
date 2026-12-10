@@ -147,10 +147,12 @@ const Home: React.FC = () => {
   /**
    * Quem abre o quê:
    * - chave-master: tudo, a qualquer hora (mesmo com cadastro incompleto ou erro);
+   * - Visitante: aberto a qualquer pessoa, sem login: é para conhecer a empresa;
    * - usuário logado (senha): os módulos das suas permissões, nunca o Config.
    */
   const podeEntrar = (modulo: string) =>
-    state.ismaster || (!incompleta && liberado && state.logado && podeAbrir(state.permissoes, modulo));
+    state.ismaster ||
+    (!incompleta && liberado && (modulo === 'Visitante' || (state.logado && podeAbrir(state.permissoes, modulo))));
 
   /**
    * Itens de ACESSO do menu:
