@@ -13,6 +13,7 @@ import { ContentCardBoxChaveKey } from "./ContentCardBoxChaveKey";
 import { ContentCardBoxInput } from "./ContentCardBoxInput";
 
 import { masterLogin } from "../api/auth/masterLogin";
+import { podeAbrir } from "../helpers/permissoes";
 
 const CMFormWrapper = styled.div`
   text-align: center;
@@ -56,7 +57,9 @@ function minimalLocalValidate(key: string): boolean {
 const ChaveMasterOverlay: React.FC = () => {
   const { state, dispatch } = useAcessoContext();
 
-  const hardBlocked = state.logado === true;
+  // Quem já entrou como Administrador não precisa da master. Com um usuário de
+  // nível menor logado ela abre, para o Config e a correção de dados.
+  const hardBlocked = state.logado === true && podeAbrir(state.permissoes, "Config");
 
   const [tries, setTries] = React.useState(0);
   const [serverError, setServerError] = React.useState<string | null>(null);

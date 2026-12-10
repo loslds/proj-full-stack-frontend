@@ -42,6 +42,7 @@ import btnAvatar from '@/assets/defaults/ft/ft_def_c_default.svg';
 import btnMaster from '@/assets/defaults/btn/btn_def_q_master.svg';
 import btnFechar from '@/assets/defaults/btn/btn_def_q_close.svg';
 import btnAjuda from '@/assets/defaults/btn/btn_def_c_help.svg';
+import { podeAbrir } from '@/helpers/permissoes';
 import pnlMaster from '@/assets/defaults/pnl/pnl_def_ope_master.svg';
 
 // ------------------------------------------------------------
@@ -132,62 +133,66 @@ const Home: React.FC = () => {
    * Módulos do sistema. Só Visitante e Config têm rota hoje (routeList.tsx);
    * os outros aparecem desabilitados até existirem.
    */
-  const modulos: ItemMenu[] = [
-    { id: 'visitante', rotulo: 'Visitante', imagem: btnVisitante, onClick: () => navigate('/modulos/visitante') },
-    { id: 'recepcao', rotulo: 'Recepção', imagem: btnRecepcao, desabilitado: true },
-    { id: 'design', rotulo: 'Design', imagem: btnDesign, desabilitado: true },
-    { id: 'producao', rotulo: 'Produção', imagem: btnProducao, desabilitado: true },
-    { id: 'acabamento', rotulo: 'Acabamento', imagem: btnAcabamento, desabilitado: true },
-    { id: 'expedicao', rotulo: 'Expedição', imagem: btnExpedicao, desabilitado: true },
-    { id: 'administracao', rotulo: 'Administração', imagem: btnAdministracao, desabilitado: true },
-    { id: 'config', rotulo: 'Config', imagem: btnConfig, onClick: () => navigate('/modulos/config') },
+  const modulos: (ItemMenu & { modulo: string })[] = [
+    { id: 'visitante', modulo: 'Visitante', rotulo: 'Visitante', imagem: btnVisitante, onClick: () => navigate('/modulos/visitante') },
+    { id: 'recepcao', modulo: 'Recepção', rotulo: 'Recepção', imagem: btnRecepcao, desabilitado: true },
+    { id: 'design', modulo: 'Design', rotulo: 'Design', imagem: btnDesign, desabilitado: true },
+    { id: 'producao', modulo: 'Produção', rotulo: 'Produção', imagem: btnProducao, desabilitado: true },
+    { id: 'acabamento', modulo: 'Acabamento', rotulo: 'Acabamento', imagem: btnAcabamento, desabilitado: true },
+    { id: 'expedicao', modulo: 'Expedição', rotulo: 'Expedição', imagem: btnExpedicao, desabilitado: true },
+    { id: 'administracao', modulo: 'Administração', rotulo: 'Administração', imagem: btnAdministracao, desabilitado: true },
+    { id: 'config', modulo: 'Config', rotulo: 'Config', imagem: btnConfig, onClick: () => navigate('/modulos/config') },
   ];
 
   /**
-   * Item de ACESSO do menu:
-   * - chave-master ativa: "Master"; clicar abre a janela para abortá-la;
-   * - usuário logado: o avatar; clicar mostra os dados dele;
-   * - senão, com a instalação concluída: "Login", o acesso ao sistema;
-   * - senão (ainda instalando): nada.
+   * Quem abre o quê:
+   * - usuário logado (senha): os módulos das suas permissões;
+   * - chave-master: só o Config (e a Instalação), para conferir e corrigir dados.
    */
-  const itemAcesso: ItemMenu | null = state.ismaster
-    ? { id: 'master', rotulo: 'Master (abortar)', imagem: btnMaster, onClick: () => setAbortarMaster(true) }
-    : state.logado
-      ? {
-          id: 'usuario',
-          rotulo: state.nomeuser || 'Meu perfil',
-          imagem: state.id_img_user > 0 && state.img_svg_user ? state.img_svg_user : btnAvatar,
-          onClick: () => setDadosUsuario(true),
-        }
-      : instalacaoCompleta === true
-        ? { id: 'login', rotulo: 'Login', imagem: btnLogin, desabilitado: !liberado, onClick: () => navigate('/login-inst') }
-        : null;
-  // Os módulos só abrem para quem entrou: pelo login ou com a chave-master.
+  const podeEntrar = (modulo: string) =>
+    (state.logado && podeAbrir(state.permissoes, modulo)) || (state.ismaster && modulo === 'Config');
+
+  /**
+   * Itens de ACESSO do menu:
+   * - usuário logado: o avatar; clicar mostra os dados dele;
+   * - chave-master ativa: "Master"; clicar abre a janela para abortá-la;
+   * - ninguém, com a instalação concluída: "Login", o acesso ao sistema.
+   */
+  const itensAcesso: ItemMenu[] = [];
+  if (state.logado) {
+    itensAcesso.push({
+      id: 'usuario',
+      rotulo: state.nomeuser || 'Meu perfil',
+      imagem: state.id_img_user > 0 && state.img_svg_user ? state.img_svg_user : btnAvatar,
+      onClick: () => setDadosUsuario(true),
+    });
+  }
+  if (state.ismaster) {
+    itensAcesso.push({ id: 'master', rotulo: 'Master (abortar)', imagem: btnMaster, onClick: () => setAbortarMaster(true) });
+  } else if (!state.logado && instalacaoCompleta === true) {
+    itensAcesso.push({ id: 'login', rotulo: 'Login', imagem: btnLogin, desabilitado: !liberado, onClick: () => navigate('/login-inst') });
+  }
   const semAcesso = !state.ismaster && !state.logado;
 
   /**
-   * Cadastro incompleto: módulos desabilitados para todos.
-   * Com a chave-master o menu tem o item Instalação:
-   * - cadastro incompleto: só ele habilitado;
-   * - cadastro completo (ou ainda não se sabe): ele desabilitado, módulos normais.
-   * "Master (abortar)" continua, para dar para sair do modo.
+   * Com a chave-master o menu tem a Instalação: o primeiro cadastro e, depois,
+   * a correção dos dados gravados. Cadastro incompleto: módulos desabilitados.
    */
   const instalacao: ItemMenu = {
     id: 'instalacao',
     rotulo: 'Instalação',
     imagem: btnConfig,
-    desabilitado: !primeiroAcesso || !liberado,
+    desabilitado: !liberado,
     onClick: () => navigate('/install/empresa'),
   };
   const itensMenu: ItemMenu[] = [
     ...(state.ismaster ? [instalacao] : []),
     // Com erro no banco, só o Config fica aberto, e só com a chave-master.
-    ...modulos.map((m) => {
-      const configComErro = m.id === 'config' && comErro && state.ismaster;
-      if (configComErro) return m;
-      return incompleta || !liberado || semAcesso ? { ...m, desabilitado: true } : m;
+    ...modulos.map(({ modulo, ...item }) => {
+      if (modulo === 'Config' && comErro && state.ismaster) return item;
+      return incompleta || !liberado || !podeEntrar(modulo) ? { ...item, desabilitado: true } : item;
     }),
-    ...(itemAcesso ? [itemAcesso] : []),
+    ...itensAcesso,
     // Enquanto falta o cadastro inicial: o passo a passo da instalação.
     ...(incompleta
       ? [{ id: 'como-instalar', rotulo: 'Como instalar', imagem: btnAjuda, onClick: () => setAjudaInstalacao(true) }]
