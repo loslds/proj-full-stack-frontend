@@ -39,7 +39,7 @@ export const CardHlpHomePage = ({
       </CardModalAround>
 
       <CardModalTextoColumn>
-        <form>
+        <form onSubmit={(e) => e.preventDefault()}>
         <h2>Sintase do Sistema.</h2>
         <p>
           &emsp;&emsp;&emsp; O Acesso somente permitira aos cadastrados conforme

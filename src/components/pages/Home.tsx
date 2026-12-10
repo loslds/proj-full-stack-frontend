@@ -12,6 +12,7 @@ import { logoutMaster } from '@/components/contexts/helpers/logoutMaster';
 import { logoutLogin } from '@/components/contexts/helpers/logoutLogin';
 import { PageModal } from './PageModal';
 import { CardHlpHomePage } from '@/cards/CardHlpHomePage';
+import { CardHlpInstall } from '@/cards/CardHlpInstall';
 import { CardLogoffMaster } from '@/cards/CardLogoffMaster';
 import { CardHlpBtnLoginModPage } from '@/cards/CardHlpBtnLoginModPage';
 
@@ -40,6 +41,7 @@ import btnLogin from '@/assets/defaults/btn/btn_def_ope_q_login.svg';
 import btnAvatar from '@/assets/defaults/btn/btn_def_q_avatar.svg';
 import btnMaster from '@/assets/defaults/btn/btn_def_q_master.svg';
 import btnFechar from '@/assets/defaults/btn/btn_def_q_close.svg';
+import btnAjuda from '@/assets/defaults/btn/btn_def_c_help.svg';
 import pnlMaster from '@/assets/defaults/pnl/pnl_def_ope_master.svg';
 
 // ------------------------------------------------------------
@@ -102,6 +104,7 @@ const Home: React.FC = () => {
   const [dadosUsuario, setDadosUsuario] = React.useState(false);
   // Janela de ajuda da Home (item de ajuda do menu).
   const [ajuda, setAjuda] = React.useState(false);
+  const [ajudaInstalacao, setAjudaInstalacao] = React.useState(false);
 
   // Tema da página: o Switch do cabeçalho alterna entre claro e escuro.
   const [temaEscuro, setTemaEscuro] = React.useState(false);
@@ -181,6 +184,10 @@ const Home: React.FC = () => {
       return incompleta || !liberado ? { ...m, desabilitado: true } : m;
     }),
     itemAcesso,
+    // Enquanto falta o cadastro inicial: o passo a passo da instalação.
+    ...(incompleta
+      ? [{ id: 'como-instalar', rotulo: 'Como instalar', imagem: btnAjuda, onClick: () => setAjudaInstalacao(true) }]
+      : []),
   ];
 
   /** Tudo o que é específico desta página, num objeto só. */
@@ -282,6 +289,21 @@ const Home: React.FC = () => {
             onClickpnl={() => {}}
             onclosesair={() => setAjuda(false)}
           />
+        </PageModal>
+      )}
+
+      {/* Passo a passo da instalação. */}
+      {ajudaInstalacao && (
+        <PageModal
+          ptop="1%"
+          pwidth="80%"
+          pheight="95%"
+          imgbm={btnFechar}
+          titbm="Fechar..."
+          titulo="Help Instalação do Sistema."
+          onclose={() => setAjudaInstalacao(false)}
+        >
+          <CardHlpInstall imgpnl={lgSistema} onclosesair={() => setAjudaInstalacao(false)} />
         </PageModal>
       )}
 

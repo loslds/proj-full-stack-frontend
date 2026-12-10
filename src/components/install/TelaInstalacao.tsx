@@ -14,6 +14,8 @@ import api_adm from '@/api/api_adm';
 import { useAcessoContext } from '@/components/contexts/ContextAcesso';
 import { logoutMaster } from '@/components/contexts/helpers/logoutMaster';
 import { LayoutPadrao } from '@/layoutpadrao';
+import { PageModal } from '@/components/pages/PageModal';
+import { CardHlpInstall } from '@/cards/CardHlpInstall';
 import type { ConfigPagina } from '@/layoutpadrao';
 import light from '@/themes/light';
 import dark from '@/themes/dark';
@@ -23,6 +25,7 @@ import { PassosInstalacao } from './PassosInstalacao';
 import { ETAPAS, type CadastroInicial, type Etapa } from './tipos';
 
 import lgSistema from '@/assets/defaults/lg/lg_def_ope_sistema.svg';
+import btnFechar from '@/assets/defaults/btn/btn_def_q_close.svg';
 
 const mensagemDoErro = (erro: unknown) =>
   (axios.isAxiosError(erro) && erro.response?.data?.message) || 'Não foi possível falar com o servidor.';
@@ -50,6 +53,7 @@ export const TelaInstalacao: React.FC<Props> = ({
   const { state, dispatch } = useAcessoContext();
 
   const [temaEscuro, setTemaEscuro] = React.useState(false);
+  const [ajudaInstalacao, setAjudaInstalacao] = React.useState(false);
   const [mensagem, setMensagem] = React.useState('Preencha os dados e clique em Enviar.');
   const [enviando, setEnviando] = React.useState(false);
   const [feitas, setFeitas] = React.useState<Record<Etapa, boolean>>(nada);
@@ -106,7 +110,7 @@ export const TelaInstalacao: React.FC<Props> = ({
     logo: lgSistema,
     titleLogo: 'Sistema',
     titleAjuda: 'Ajuda da Instalação',
-    onClickAjuda: () => setMensagem('Preencha os dados, clique em Enviar e depois em Continuar.'),
+    onClickAjuda: () => setAjudaInstalacao(true),
     itensMenu: ETAPAS.map((item, i) => ({
       id: item.id,
       rotulo: item.rotulo,
@@ -158,6 +162,20 @@ export const TelaInstalacao: React.FC<Props> = ({
           </Centro>
         )}
       </LayoutPadrao>
+
+      {ajudaInstalacao && (
+        <PageModal
+          ptop="1%"
+          pwidth="80%"
+          pheight="95%"
+          imgbm={btnFechar}
+          titbm="Fechar..."
+          titulo="Help Instalação do Sistema."
+          onclose={() => setAjudaInstalacao(false)}
+        >
+          <CardHlpInstall imgpnl={lgSistema} onclosesair={() => setAjudaInstalacao(false)} />
+        </PageModal>
+      )}
     </ThemeProvider>
   );
 };
