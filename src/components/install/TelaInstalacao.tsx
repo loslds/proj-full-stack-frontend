@@ -4,6 +4,8 @@
 // andamento na horizontal, mensagem da tela, campos ao centro,
 // menu para ir direto à tela e rodapé Voltar / Continuar.
 // "Continuar" só habilita depois de "Enviar", sem alteração pendente.
+// Tela já gravada aparece travada, com o que o banco devolveu; "Alterar"
+// libera os campos para corrigir e enviar de novo.
 
 import React from 'react';
 import { ThemeProvider } from 'styled-components';
@@ -20,7 +22,7 @@ import type { ConfigPagina } from '@/layoutpadrao';
 import light from '@/themes/light';
 import dark from '@/themes/dark';
 
-import { BotaoEnviar, Centro, Formulario, Subtitulo } from './estilos';
+import { BotaoEnviar, Campos, Centro, Formulario, Subtitulo } from './estilos';
 import { PassosInstalacao } from './PassosInstalacao';
 import { ETAPAS, type CadastroInicial, type Etapa } from './tipos';
 
@@ -56,6 +58,7 @@ export const TelaInstalacao: React.FC<Props> = ({
   const [ajudaInstalacao, setAjudaInstalacao] = React.useState(false);
   const [mensagem, setMensagem] = React.useState('Preencha os dados e clique em Enviar.');
   const [enviando, setEnviando] = React.useState(false);
+  const [editando, setEditando] = React.useState(false);
   const [feitas, setFeitas] = React.useState<Record<Etapa, boolean>>(nada);
 
   const receber = React.useCallback((dados: CadastroInicial) => {
@@ -69,17 +72,21 @@ export const TelaInstalacao: React.FC<Props> = ({
 
     api_adm
       .get<{ dados: CadastroInicial }>('/instalacao', { signal: controle.signal })
-      .then(({ data }) => receber(data.dados))
+      .then(({ data }) => {
+        receber(data.dados);
+        if (data.dados[etapa]) setMensagem('Dados já gravados. Para corrigir, clique em Alterar.');
+      })
       .catch((erro) => {
         if (!controle.signal.aborted) setMensagem(mensagemDoErro(erro));
       });
 
     return () => controle.abort();
-  }, [state.ismaster, receber]);
+  }, [state.ismaster, receber, etapa]);
 
   const indice = ETAPAS.findIndex((e) => e.id === etapa);
   const ultima = indice === ETAPAS.length - 1;
-  const pronta = feitas[etapa] && !alterada;
+  const travada = feitas[etapa] && !editando;
+  const pronta = travada && !alterada;
 
   /** Só se chega a uma tela quando as anteriores estão gravadas. */
   const liberada = (i: number) => ETAPAS.slice(0, i).every((e) => feitas[e.id]);
@@ -96,8 +103,14 @@ export const TelaInstalacao: React.FC<Props> = ({
     try {
       const { data } = await api_adm.post<{ dados: CadastroInicial }>(`/instalacao/${etapa}`, corpo);
       onEnviado();
+      // a resposta traz o que foi lido do banco depois de gravar
       receber(data.dados);
-      setMensagem(ultima ? 'Cadastro completo. Clique em Concluir.' : 'Gravado. Clique em Continuar.');
+      setEditando(false);
+      setMensagem(
+        ultima
+          ? 'Cadastro completo. Confira: Alterar corrige, Concluir encerra.'
+          : 'Gravado. Confira: Alterar corrige, Continuar avança.',
+      );
     } catch (erro) {
       setMensagem(mensagemDoErro(erro));
     } finally {
@@ -165,8 +178,22 @@ export const TelaInstalacao: React.FC<Props> = ({
         ) : (
           <Centro>
             <Formulario onSubmit={enviar}>
-              {children(feitas)}
-              <BotaoEnviar type="submit" disabled={enviando}>Enviar</BotaoEnviar>
+              <Campos disabled={travada}>{children(feitas)}</Campos>
+              {/* as keys evitam que o clique em Alterar já envie o formulário */}
+              {travada ? (
+                <BotaoEnviar
+                  key="alterar"
+                  type="button"
+                  onClick={() => {
+                    setEditando(true);
+                    setMensagem('Altere o que precisar e clique em Enviar.');
+                  }}
+                >
+                  Alterar
+                </BotaoEnviar>
+              ) : (
+                <BotaoEnviar key="enviar" type="submit" disabled={enviando}>Enviar</BotaoEnviar>
+              )}
             </Formulario>
           </Centro>
         )}

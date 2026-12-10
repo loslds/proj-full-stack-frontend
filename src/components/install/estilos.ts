@@ -53,6 +53,18 @@ export const Formulario = styled.form`
   }
 `;
 
+/** Agrupa os campos para travar todos de uma vez, sem mudar o desenho. */
+export const Campos = styled.fieldset`
+  display: contents;
+
+  &:disabled input:not([type='checkbox']),
+  &:disabled select,
+  &:disabled button {
+    background: ${({ theme }) => theme.colors.backgroundColorAlt};
+    cursor: default;
+  }
+`;
+
 export const BotaoEnviar = styled.button`
   grid-column: 1 / -1;
   justify-self: start;

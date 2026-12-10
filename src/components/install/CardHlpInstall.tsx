@@ -72,7 +72,8 @@ export const CardHlpInstall = ({ imgpnl, onclosesair }: PropsCardHlpInstall) => 
         </p>
 
         <h3>Atenção:</h3>
-        <p>- Continuar só acende depois de Enviar. Se mudar algum campo, envie de novo.</p>
+        <p>- Continuar só acende depois de Enviar.</p>
+        <p>- Depois de enviada, a tela fica travada. Para corrigir, clique em Alterar e envie de novo.</p>
         <p>- Voltar descarta o que não foi enviado. Na primeira tela, Voltar também sai da senha-master.</p>
         <p>- O que já foi enviado fica gravado: se parar no meio, é só continuar depois.</p>
         <p>- Apertar F5 ou digitar o endereço encerra a senha-master: entre de novo.</p>
