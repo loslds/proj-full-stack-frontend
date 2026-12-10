@@ -49,14 +49,15 @@ export const AvisosIniciais: React.FC<Props> = ({ situacao, relatorio, incomplet
       <PageModal
         ptop="5%"
         pwidth="60%"
-        pheight="85%"
+        pheight="auto"
         imgbm={btnFechar}
         titbm="Fechar..."
         titulo="Verificação de Checagem do Sistema"
         onclose={fecharChecagem}
       >
-        {/* só a lista rola: o título e o botão fechar do modal ficam à vista */}
-        <div style={{ overflow: 'auto', maxHeight: '62vh' }}>
+        {/* A janela tem a altura do conteúdo. Só a lista rola, até o que cabe na
+            tela abaixo do título: assim o título e o botão fechar ficam à vista. */}
+        <div style={{ overflow: 'auto', maxHeight: 'calc(90vh - 80px)' }}>
           <CardCheckingSystema
             messages={relatorio}
             systemOk={situacao === 'verificando' ? null : situacao === 'ok'}
@@ -72,7 +73,7 @@ export const AvisosIniciais: React.FC<Props> = ({ situacao, relatorio, incomplet
       <PageModal
         ptop="10%"
         pwidth="50%"
-        pheight="60%"
+        pheight="auto"
         imgbm={btnFechar}
         titbm="Fechar..."
         titulo="Verificação do Sistema"
