@@ -20,6 +20,7 @@ import { LayoutPadrao, CarrosselBanner } from '@/layoutpadrao';
 import type { ConfigPagina, ItemMenu } from '@/layoutpadrao';
 import { useSlidesHome } from './useSlidesHome';
 import { useInstalacao } from './useInstalacao';
+import { useVerificacao } from './useVerificacao';
 import { FiltroSlides } from './FiltroSlides';
 import { filtrarSlides, type TipoSlide } from './filtrarSlides';
 
@@ -47,6 +48,32 @@ const Saudacao = styled.p`
   margin: 0 0 16px;
 `;
 
+const Alerta = styled.div`
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 2px solid ${({ theme }) => theme.colors.textColor};
+  border-radius: 8px;
+  background: ${({ theme }) => theme.colors.backgroundColorAlt};
+
+  p {
+    margin: 0 0 8px;
+  }
+  ul {
+    margin: 0 0 12px;
+    max-height: 160px;
+    overflow: auto;
+  }
+  button {
+    min-height: 36px;
+    padding: 6px 16px;
+    border: 1px solid ${({ theme }) => theme.colors.borderColor};
+    border-radius: 18px;
+    background: ${({ theme }) => theme.colors.backgroundColor};
+    color: ${({ theme }) => theme.colors.textColor};
+    cursor: pointer;
+  }
+`;
+
 // ------------------------------------------------------------
 // Página
 // ------------------------------------------------------------
@@ -59,6 +86,10 @@ const Home: React.FC = () => {
   const { itens: slides, situacao: situacaoSlides } = useSlidesHome();
   // PRIMEIRO ACESSO: chave-master ativa e cadastro de instalação incompleto.
   const instalacaoCompleta = useInstalacao();
+  // Verificação do banco: sem passar nela ninguém usa o sistema.
+  const verificacao = useVerificacao();
+  const liberado = verificacao.situacao === 'ok';
+  const comErro = verificacao.situacao === 'erro';
   // Sem o cadastro completo ninguém usa módulos nem Login, com ou sem master.
   const incompleta = instalacaoCompleta === false;
   const primeiroAcesso = state.ismaster && incompleta;
@@ -121,7 +152,7 @@ const Home: React.FC = () => {
           imagem: state.id_img_user > 0 && state.img_svg_user ? state.img_svg_user : btnAvatar,
           onClick: () => setDadosUsuario(true),
         }
-      : { id: 'login', rotulo: 'Login', imagem: btnLogin, desabilitado: incompleta, onClick: () => navigate('/login') };
+      : { id: 'login', rotulo: 'Login', imagem: btnLogin, desabilitado: incompleta || !liberado, onClick: () => navigate('/login') };
 
   /**
    * Cadastro incompleto: módulos e Login desabilitados para todos.
@@ -134,12 +165,17 @@ const Home: React.FC = () => {
     id: 'instalacao',
     rotulo: 'Instalação',
     imagem: btnConfig,
-    desabilitado: !primeiroAcesso,
+    desabilitado: !primeiroAcesso || !liberado,
     onClick: () => navigate('/install/empresa'),
   };
   const itensMenu: ItemMenu[] = [
     ...(state.ismaster ? [instalacao] : []),
-    ...(incompleta ? modulos.map((m) => ({ ...m, desabilitado: true })) : modulos),
+    // Com erro no banco, só o Config fica aberto, e só com a chave-master.
+    ...modulos.map((m) => {
+      const configComErro = m.id === 'config' && comErro && state.ismaster;
+      if (configComErro) return m;
+      return incompleta || !liberado ? { ...m, desabilitado: true } : m;
+    }),
     itemAcesso,
   ];
 
@@ -170,14 +206,35 @@ const Home: React.FC = () => {
         temaEscuro={temaEscuro}
         onAlternarTema={() => setTemaEscuro((anterior) => !anterior)}
         mensagem={
-          incompleta && mensagem === 'Aguardando seleção...'
-            ? primeiroAcesso
-              ? 'Primeiro acesso: abra o menu e escolha Instalação.'
-              : 'Sistema ainda não instalado: entre com a senha-master.'
-            : mensagem
+          verificacao.situacao === 'verificando'
+            ? 'Verificando o sistema...'
+            : comErro
+              ? state.ismaster
+                ? 'Sistema com erro: abra o Config para conferir.'
+                : 'Sistema com erro: chame o administrador.'
+              : incompleta && mensagem === 'Aguardando seleção...'
+                ? primeiroAcesso
+                  ? 'Primeiro acesso: abra o menu e escolha Instalação.'
+                  : 'Sistema ainda não instalado: entre com a senha-master.'
+                : mensagem
         }
       >
         <Saudacao>Bem-vindo à HOME.</Saudacao>
+        {comErro && (
+          <Alerta role="alert">
+            <p>
+              <strong>O sistema não passou na verificação e está bloqueado.</strong>
+            </p>
+            <ul>
+              {verificacao.problemas.map((problema) => (
+                <li key={problema}>{problema}</li>
+              ))}
+            </ul>
+            <button type="button" onClick={verificacao.verificarDeNovo}>
+              Verificar de novo
+            </button>
+          </Alerta>
+        )}
         {slides.length > 0 ? (
           <>
             <FiltroSlides itens={slides} selecionado={filtro} onSelecionar={setFiltro} />

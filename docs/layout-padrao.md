@@ -57,7 +57,7 @@ Primeira página no padrão: `src/components/pages/Home.tsx`.
 
 ## Acesso no menu da Home
 
-O último item do menu da `Home` depende do `AcessoProvider`: **Login** (vai a `/login`) quando ninguém entrou; o **avatar** do usuário (abre "Meus dados") quando `logado`; **Master (abortar)** quando `chvkey` está ativa, e então o Login some. Só o estado sem login foi verificado no navegador. Falta o logoff do usuário na Home nova. A Home nova também não faz a verificação do sistema (`/api/system/health`) que a anterior fazia ao abrir.
+O último item do menu da `Home` depende do `AcessoProvider`: **Login** (vai a `/login`) quando ninguém entrou; o **avatar** do usuário (abre "Meus dados") quando `logado`; **Master (abortar)** quando `chvkey` está ativa, e então o Login some. Só o estado sem login foi verificado no navegador. Falta o logoff do usuário na Home nova. Ao abrir, a Home verifica o sistema (`useVerificacao.ts`, `/api/system/health`): sem aprovação, módulos, Login e Instalação ficam desligados; com erro, só o Config abre, e só com a chave-master, e a página lista os problemas com o botão "Verificar de novo".
 
 **Primeiro acesso** (2026-12-10): com o cadastro incompleto, módulos e Login ficam desabilitados para todos. Com a chave-master ativa o menu tem o item **Instalação**. Enquanto o cadastro estiver incompleto (`GET /api/system/instalacao`: empresa, funcionário e usuário com chave), só ele fica habilitado; completo, ele fica desabilitado e os módulos voltam; "Master (abortar)" continua. A tela de cadastro da primeira empresa ainda não existe.
 
