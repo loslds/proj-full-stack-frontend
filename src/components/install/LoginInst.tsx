@@ -1,10 +1,11 @@
-// C:\repository\proj-full-stack-frontend\src\components\pages\LoginNova.tsx
+// C:\repository\proj-full-stack-frontend\src\components\install\LoginInst.tsx
 //
-// LOGIN PILOTO da nova cara (branch nova-ui), rota "/nova-login".
+// LOGIN DA INSTALAÇÃO, rota "/login-inst" (antes LoginNova, "/nova-login").
 // SÓ VISUAL: ainda não chama o backend. As empresas são de demonstração e
 // os botões "Simular" mostram as mensagens que o backend devolve
 // (POST /api/auth/login: 401 "Acesso negado.", 423 bloqueado com minutos,
-// 423 com resgate). O Login.tsx antigo continua intacto em "/login".
+// 423 com resgate).
+// O login geral (pages/Login.tsx) fica para quando o sistema já tiver usuários.
 
 import React from 'react';
 import styled, { ThemeProvider } from 'styled-components';
@@ -159,7 +160,7 @@ type Aviso = { tipo: 'erro' | 'bloqueio'; texto: string } | null;
 // Página
 // ------------------------------------------------------------
 
-const LoginNova: React.FC = () => {
+const LoginInst: React.FC = () => {
   const navigate = useNavigate();
   const [temaEscuro, setTemaEscuro] = React.useState(false);
   const [mensagem, setMensagem] = React.useState('Informe a empresa, o identificador e a senha.');
@@ -191,7 +192,7 @@ const LoginNova: React.FC = () => {
   };
 
   const config: ConfigPagina = {
-    titulo: 'Login',
+    titulo: 'Login da Instalação',
     logo: lgSistema,
     titleLogo: 'Sistema',
     titleAjuda: 'Ajuda do Login',
@@ -301,4 +302,4 @@ const LoginNova: React.FC = () => {
   );
 };
 
-export default LoginNova;
+export default LoginInst;

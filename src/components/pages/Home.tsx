@@ -37,7 +37,6 @@ import btnExpedicao from '@/assets/defaults/btn/btn_def_mod_c_expedicao.svg';
 import btnAdministracao from '@/assets/defaults/btn/btn_def_mod_c_administracao.svg';
 import btnConfig from '@/assets/defaults/btn/btn_def_mod_c_config.svg';
 import btnSair from '@/assets/defaults/btn/btn_def_c_sair.svg';
-import btnLogin from '@/assets/defaults/btn/btn_def_ope_q_login.svg';
 import btnAvatar from '@/assets/defaults/btn/btn_def_q_avatar.svg';
 import btnMaster from '@/assets/defaults/btn/btn_def_q_master.svg';
 import btnFechar from '@/assets/defaults/btn/btn_def_q_close.svg';
@@ -94,7 +93,7 @@ const Home: React.FC = () => {
   const verificacao = useVerificacao();
   const liberado = verificacao.situacao === 'ok';
   const comErro = verificacao.situacao === 'erro';
-  // Sem o cadastro completo ninguém usa módulos nem Login, com ou sem master.
+  // Sem o cadastro completo ninguém usa os módulos, com ou sem master.
   const incompleta = instalacaoCompleta === false;
   const primeiroAcesso = state.ismaster && incompleta;
   // Filtro dos destaques por tipo de mídia (null = todos).
@@ -144,13 +143,12 @@ const Home: React.FC = () => {
   ];
 
   /**
-   * Item de ACESSO do menu: muda conforme o estado do sistema.
-   * - chave-master ativa: aparece "Master"; clicar abre a janela para abortá-la
-   *   (o Login some enquanto a master estiver ativa);
-   * - usuário logado: o Login dá lugar ao avatar; clicar mostra os dados dele;
-   * - senão: "Login", que leva à página de login.
+   * Item de ACESSO do menu:
+   * - chave-master ativa: "Master"; clicar abre a janela para abortá-la;
+   * - usuário logado: o avatar; clicar mostra os dados dele;
+   * - senão: nada. O login geral volta quando o sistema tiver usuários.
    */
-  const itemAcesso: ItemMenu = state.ismaster
+  const itemAcesso: ItemMenu | null = state.ismaster
     ? { id: 'master', rotulo: 'Master (abortar)', imagem: btnMaster, onClick: () => setAbortarMaster(true) }
     : state.logado
       ? {
@@ -159,10 +157,10 @@ const Home: React.FC = () => {
           imagem: state.id_img_user > 0 && state.img_svg_user ? state.img_svg_user : btnAvatar,
           onClick: () => setDadosUsuario(true),
         }
-      : { id: 'login', rotulo: 'Login', imagem: btnLogin, desabilitado: incompleta || !liberado, onClick: () => navigate('/login') };
+      : null;
 
   /**
-   * Cadastro incompleto: módulos e Login desabilitados para todos.
+   * Cadastro incompleto: módulos desabilitados para todos.
    * Com a chave-master o menu tem o item Instalação:
    * - cadastro incompleto: só ele habilitado;
    * - cadastro completo (ou ainda não se sabe): ele desabilitado, módulos normais.
@@ -183,7 +181,7 @@ const Home: React.FC = () => {
       if (configComErro) return m;
       return incompleta || !liberado ? { ...m, desabilitado: true } : m;
     }),
-    itemAcesso,
+    ...(itemAcesso ? [itemAcesso] : []),
     // Enquanto falta o cadastro inicial: o passo a passo da instalação.
     ...(incompleta
       ? [{ id: 'como-instalar', rotulo: 'Como instalar', imagem: btnAjuda, onClick: () => setAjudaInstalacao(true) }]

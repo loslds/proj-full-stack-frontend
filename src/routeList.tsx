@@ -12,8 +12,7 @@ import Home from "./components/pages/Home";
 import InstallEmpresa from "./components/install/InstallEmpresa";
 import InstallCadastro from "./components/install/InstallCadastro";
 import InstallUsuario from "./components/install/InstallUsuario";
-import Login from "./components/pages/Login";
-import LoginNova from "./components/pages/LoginNova";
+import LoginInst from "./components/install/LoginInst";
 import Visitante from "./components/pages/modulos/Visitante";
 import Config from "./components/pages/modulos/Config";
 import { CardDesenvolver } from "./cards/CardDesenvolver";
@@ -25,14 +24,13 @@ export interface IRoute {
 
 export const RouteList: IRoute[] = [
   // Home e Instalação
+  // O login geral (pages/Login.tsx) entra aqui quando o sistema tiver usuários.
   { path: "/", element: <Home /> },
   { path: "/install/empresa", element: <InstallEmpresa /> },
   { path: "/install/cadastro", element: <InstallCadastro /> },
   { path: "/install/usuario", element: <InstallUsuario /> },
-
-  // Login: o atual e o do padrão novo (ainda não ligado ao servidor)
-  { path: "/login", element: <Login /> },
-  { path: "/nova-login", element: <LoginNova /> },
+  // Login da instalação (ainda não ligado ao servidor)
+  { path: "/login-inst", element: <LoginInst /> },
 
   // Módulos que já existem
   { path: "/modulos/visitante", element: <Visitante /> },
