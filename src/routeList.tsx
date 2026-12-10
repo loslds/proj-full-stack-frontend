@@ -4,7 +4,6 @@ import React from "react";
 import { Navigate } from "react-router-dom";
 
 import Home from "./components/pages/Home";
-import HomeAnt from "./components/pages/Home-ant";
 import LoginNova from "./components/pages/LoginNova";
 import InstallEmpresa from "./components/install/InstallEmpresa";
 import InstallCadastro from "./components/install/InstallCadastro";
@@ -31,8 +30,6 @@ export interface IRoute {
 
 export const RouteList: IRoute[] = [
   { path: "/", element: <Home /> },
-  // Home anterior, guardada para consulta.
-  { path: "/home-ant", element: <HomeAnt /> },
   // Endereço usado enquanto a Home nova era piloto.
   { path: "/nova-home", element: <Navigate to="/" replace /> },
   { path: "/nova-login", element: <LoginNova /> },

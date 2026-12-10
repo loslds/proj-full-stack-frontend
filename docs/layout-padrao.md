@@ -1,6 +1,6 @@
 # Layout padrão (nova cara)
 
-Estado em **2026-11-24**, branch `nova-ui`. Em **2026-12-10** a Home nova passou a ser a página inicial (`/`); a anterior ficou em `Home-ant.tsx` (rota `/home-ant`). `/nova-home` redireciona para `/`. As outras telas continuam com os `Layout*` e `Hearder*` antigos até migrarem, uma a uma.
+Estado em **2026-11-24**, branch `nova-ui`. Em **2026-12-10** a Home nova passou a ser a página inicial (`/`); a anterior foi guardada fora do projeto (ver `arquivos-guardados.md`). `/nova-home` redireciona para `/`. As outras telas continuam com os `Layout*` e `Hearder*` antigos até migrarem, uma a uma.
 
 ## Por que
 

@@ -1,7 +1,7 @@
 // C:\repository\proj-full-stack-frontend\src\components\pages\Home.tsx
 //
 // HOME do sistema (rota "/"), no LayoutPadrao.
-// A Home anterior está guardada em Home-ant.tsx (rota "/home-ant").
+// A Home anterior foi guardada fora do projeto (docs/arquivos-guardados.md).
 
 import React from 'react';
 import styled, { ThemeProvider } from 'styled-components';
