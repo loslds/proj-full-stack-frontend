@@ -38,7 +38,7 @@ import btnAdministracao from '@/assets/defaults/btn/btn_def_mod_c_administracao.
 import btnConfig from '@/assets/defaults/btn/btn_def_mod_c_config.svg';
 import btnSair from '@/assets/defaults/btn/btn_def_c_sair.svg';
 import btnLogin from '@/assets/defaults/btn/btn_def_ope_q_login.svg';
-import btnAvatar from '@/assets/defaults/btn/btn_def_q_avatar.svg';
+import btnAvatar from '@/assets/defaults/ft/ft_def_c_default.svg';
 import btnMaster from '@/assets/defaults/btn/btn_def_q_master.svg';
 import btnFechar from '@/assets/defaults/btn/btn_def_q_close.svg';
 import btnAjuda from '@/assets/defaults/btn/btn_def_c_help.svg';
