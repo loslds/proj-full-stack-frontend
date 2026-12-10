@@ -28,7 +28,8 @@ export const Formulario = styled.form`
     margin: 0;
   }
 
-  label {
+  label,
+  .campo {
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -106,4 +107,74 @@ export const Barra = styled.span<{ $feito: boolean }>`
   flex: 0 1 100px;
   height: 10px;
   background: ${({ theme, $feito }) => ($feito ? theme.colors.stepDone : theme.colors.stepPending)};
+`;
+
+/** Celular: botão do país ao lado do número. */
+export const LinhaCelular = styled.div`
+  display: flex;
+  gap: 6px;
+
+  input {
+    flex: 1;
+    min-width: 0;
+  }
+`;
+
+export const BotaoPais = styled.button`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  background: ${({ theme }) => theme.colors.backgroundColor};
+  border: 1px solid ${({ theme }) => theme.colors.borderColor};
+  border-radius: 6px;
+  cursor: pointer;
+
+  img {
+    width: 24px;
+    height: 16px;
+  }
+`;
+
+/** Lista de países que abre abaixo do campo. */
+export const Lista = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  background: ${({ theme }) => theme.colors.backgroundColorAlt};
+  border: 1px solid ${({ theme }) => theme.colors.borderColor};
+  border-radius: 6px;
+
+  ul {
+    max-height: 200px;
+    overflow: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  li button:hover,
+  li[aria-selected='true'] button {
+    background: ${({ theme }) => theme.colors.hoverColor};
+  }
+  img {
+    width: 24px;
+    height: 16px;
+  }
 `;

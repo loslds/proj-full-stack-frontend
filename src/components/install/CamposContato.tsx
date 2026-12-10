@@ -2,6 +2,7 @@
 
 import React from 'react';
 import api_adm from '@/api/api_adm';
+import { CampoCelular } from './CampoCelular';
 import type { Contato } from './tipos';
 
 interface Props {
@@ -43,17 +44,27 @@ export const CamposContato: React.FC<Props> = ({ dados, emailObrigatorio, onMuda
 
   return (
     <>
-      <label>
-        Celular com DDD *
-        <input required inputMode="tel" value={dados.celular} onChange={(e) => onMudar({ celular: e.target.value })} />
-      </label>
+      <CampoCelular valor={dados.celular} comPais={dados.tem_whatsapp} onMudar={(celular) => onMudar({ celular })} />
       <label className="marcar">
-        <input type="checkbox" checked={dados.tem_whatsapp} onChange={(e) => onMudar({ tem_whatsapp: e.target.checked })} />
+        <input type="checkbox" checked={dados.tem_whatsapp} onChange={(e) =>
+            onMudar({
+              tem_whatsapp: e.target.checked,
+              // sem WhatsApp não há escolha de país: um número de fora é apagado
+              ...(!e.target.checked && dados.celular.startsWith('+') && { celular: '' }),
+            })
+          } />
         Este número tem WhatsApp
       </label>
       <label>
         E-mail{emailObrigatorio && ' *'}
-        <input type="email" required={emailObrigatorio} value={dados.email} onChange={(e) => onMudar({ email: e.target.value })} />
+        <input
+          type="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          required={emailObrigatorio}
+          value={dados.email}
+          onChange={(e) => onMudar({ email: e.target.value.toLowerCase() })}
+        />
       </label>
       <label>
         CEP
