@@ -2,6 +2,7 @@
 
 // src/components/heardes/headers/HeaderVisitante.tsx
 import * as S from '../styledHeader';
+import { AvatarLogado } from '../../AvatarLogado';
 import Switch from 'react-switch';
 import { ContentHearderMain } from '../ContentHearderMain';
 import { ContentHearderItens } from '../ContentHearderItens';
@@ -146,6 +147,8 @@ const HearderVisitante = ({
               onClickbtnhome={onClickbtnhome}
             />
               
+            <AvatarLogado />
+
             <S.ContainerHeaderImgSwitch>
               <Switch
                 onChange={onchange}

@@ -2,7 +2,7 @@
 //
 // CABEÇALHO ÚNICO do sistema. Substitui os ~40 "Hearder*" quase idênticos.
 //   Faixa fina:   [ícone 25px] [dia da semana, dd/mm/aa hh:mm]   (à direita)
-//   Cabeçalho:    [logo]            [título]            [extras][Switch]
+//   Cabeçalho:    [logo]            [título]            [extras][avatar do logado][Switch]
 // O Switch é padrão em toda página; o que for específico da página entra em
 // "botoesExtras". A ajuda da página fica no fim do menu lateral.
 
@@ -12,6 +12,7 @@ import Switch from 'react-switch';
 import * as S from './styledLayoutPadrao';
 import { RelogioData } from './RelogioData';
 import type { ConfigPagina } from './tipos';
+import { AvatarLogado } from '@/components/AvatarLogado';
 
 interface PropsHeaderPadrao {
   config: ConfigPagina;
@@ -51,6 +52,8 @@ export const HeaderPadrao: React.FC<PropsHeaderPadrao> = ({
         {/* Da esquerda para a direita: extras da página, Switch.
             A ajuda da página fica no fim do menu lateral (MenuGaveta). */}
         {botoesExtras}
+
+        <AvatarLogado />
 
         <Switch
           onChange={onAlternarTema}

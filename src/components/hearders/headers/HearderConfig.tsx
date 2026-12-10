@@ -1,4 +1,5 @@
 import * as S from '../styledHeader';
+import { AvatarLogado } from '../../AvatarLogado';
 import Switch from 'react-switch';
 import { ContentHearderMain } from '../ContentHearderMain';
 import { ContentHearderItens } from '../ContentHearderItens';
@@ -167,6 +168,8 @@ const HearderConfig = ({
             titbtnhome={titbtnhome}
             onClickbtnhome={onClickbtnhome}
           />
+
+          <AvatarLogado />
 
           <S.ContainerHeaderImgSwitch>
             <Switch
