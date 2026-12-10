@@ -11,6 +11,7 @@ import { useAcessoContext } from '@/components/contexts/ContextAcesso';
 import { logoutMaster } from '@/components/contexts/helpers/logoutMaster';
 import { logoutLogin } from '@/components/contexts/helpers/logoutLogin';
 import { PageModal } from './PageModal';
+import { CardHlpHomePage } from '@/cards/CardHlpHomePage';
 import { CardLogoffMaster } from '@/cards/CardLogoffMaster';
 import { CardHlpBtnLoginModPage } from '@/cards/CardHlpBtnLoginModPage';
 
@@ -99,6 +100,8 @@ const Home: React.FC = () => {
   // Janelas: abortar a chave-master e dados do usuário logado.
   const [abortarMaster, setAbortarMaster] = React.useState(false);
   const [dadosUsuario, setDadosUsuario] = React.useState(false);
+  // Janela de ajuda da Home (item de ajuda do menu).
+  const [ajuda, setAjuda] = React.useState(false);
 
   // Tema da página: o Switch do cabeçalho alterna entre claro e escuro.
   const [temaEscuro, setTemaEscuro] = React.useState(false);
@@ -186,7 +189,7 @@ const Home: React.FC = () => {
     logo: lgSistema,
     titleLogo: 'Sistema',
     titleAjuda: 'Ajuda da Home',
-    onClickAjuda: () => setMensagem('Ajuda da Home: escolha um módulo no menu.'),
+    onClickAjuda: () => setAjuda(true),
     itensMenu,
     // Home não tem Voltar nem Continuar. Sair = sair do sistema (fechar a página;
     // logado, grava o tempo de uso pelo logoff do backend).
@@ -258,6 +261,28 @@ const Home: React.FC = () => {
           relatorio={verificacao.relatorio}
           incompleta={incompleta}
         />
+      )}
+
+      {/* Ajuda da Home. */}
+      {ajuda && (
+        <PageModal
+          ptop="1%"
+          pwidth="80%"
+          pheight="95%"
+          imgbm={btnFechar}
+          titbm="Fechar..."
+          titulo="Help Conteúdo Home."
+          onclose={() => setAjuda(false)}
+        >
+          <CardHlpHomePage
+            heightpnl="62px"
+            widthpnl="130px"
+            imgpnl={lgSistema}
+            titlepnl="Acesso ao Sistema de Gestão."
+            onClickpnl={() => {}}
+            onclosesair={() => setAjuda(false)}
+          />
+        </PageModal>
       )}
 
       {/* Abortar a chave-master: pede confirmação antes de sair do modo master. */}
