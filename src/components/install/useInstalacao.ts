@@ -1,4 +1,4 @@
-// C:\repository\proj-full-stack-frontend\src\components\pages\useInstalacao.ts
+// C:\repository\proj-full-stack-frontend\src\components\install\useInstalacao.ts
 //
 // Pergunta ao backend se o cadastro de instalação está COMPLETO
 // (empresa -> funcionário -> usuário com acesso).

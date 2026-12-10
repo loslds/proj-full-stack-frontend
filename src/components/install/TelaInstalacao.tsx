@@ -15,7 +15,7 @@ import { useAcessoContext } from '@/components/contexts/ContextAcesso';
 import { logoutMaster } from '@/components/contexts/helpers/logoutMaster';
 import { LayoutPadrao } from '@/layoutpadrao';
 import { PageModal } from '@/components/pages/PageModal';
-import { CardHlpInstall } from '@/cards/CardHlpInstall';
+import { CardHlpInstall } from './CardHlpInstall';
 import type { ConfigPagina } from '@/layoutpadrao';
 import light from '@/themes/light';
 import dark from '@/themes/dark';

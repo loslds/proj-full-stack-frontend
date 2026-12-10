@@ -12,7 +12,7 @@ import { logoutMaster } from '@/components/contexts/helpers/logoutMaster';
 import { logoutLogin } from '@/components/contexts/helpers/logoutLogin';
 import { PageModal } from './PageModal';
 import { CardHlpHomePage } from '@/cards/CardHlpHomePage';
-import { CardHlpInstall } from '@/cards/CardHlpInstall';
+import { CardHlpInstall } from '@/components/install/CardHlpInstall';
 import { CardLogoffMaster } from '@/cards/CardLogoffMaster';
 import { CardHlpBtnLoginModPage } from '@/cards/CardHlpBtnLoginModPage';
 
@@ -21,7 +21,7 @@ import dark from '@/themes/dark';
 import { LayoutPadrao, CarrosselBanner } from '@/layoutpadrao';
 import type { ConfigPagina, ItemMenu } from '@/layoutpadrao';
 import { useSlidesHome } from './useSlidesHome';
-import { useInstalacao } from './useInstalacao';
+import { useInstalacao } from '@/components/install/useInstalacao';
 import { useVerificacao } from './useVerificacao';
 import { AvisosIniciais } from './AvisosIniciais';
 import { FiltroSlides } from './FiltroSlides';

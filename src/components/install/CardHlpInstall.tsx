@@ -1,13 +1,13 @@
-// C:\repository\proj-full-stack-frontend\src\cards\CardHlpInstall.tsx
+// C:\repository\proj-full-stack-frontend\src\components\install\CardHlpInstall.tsx
 //
 // Ajuda da INSTALAÇÃO: o passo a passo para o sistema começar a funcionar.
 // Se as telas da Instalação mudarem (campos ou botões), atualize este texto.
 
-import { CardModalCenter } from '../modal/CardModalCenter';
-import { CardModalAround } from '../modal/CardModalAround';
-import { CardModalTextoColumn } from '../modal/CardModalTextoColumn';
-import { ContentCardImgPnl } from './ContentCardImgPnl';
-import { CardHlpFooter1 } from './CardHlpFooter1';
+import { CardModalCenter } from '@/modal/CardModalCenter';
+import { CardModalAround } from '@/modal/CardModalAround';
+import { CardModalTextoColumn } from '@/modal/CardModalTextoColumn';
+import { ContentCardImgPnl } from '@/cards/ContentCardImgPnl';
+import { CardHlpFooter1 } from '@/cards/CardHlpFooter1';
 
 interface PropsCardHlpInstall {
   imgpnl?: string;
