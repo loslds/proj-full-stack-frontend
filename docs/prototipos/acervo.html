@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo — Fotos e vídeos</title>
+<!-- PROTÓTIPO só para aprovação visual. Não faz parte do sistema e não grava nada.
+     Usa arquivos locais de "D:/Img_vdo_para Sliders" (só leitura). -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, "Segoe UI", sans-serif; background: #fff; color: #111; font-size: 16px; }
+  body.escuro { background: #000; color: #fff; }
+  .faixa { height: 32px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid #c0c0c0; font-size: 12px; }
+  .faixa img { height: 25px; }
+  header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; min-height: 45px; padding: 4px 16px; background: #e6e6e6; border-bottom: 1px solid #c0c0c0; }
+  body.escuro header { background: #7e7b7b; }
+  header h1 { text-align: center; font-size: 18px; }
+  .empresa { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 1.3; }
+  .empresa img { height: 35px; }
+  .empresa b { display: block; font-size: 14px; }
+  .direita { justify-self: end; }
+  button, select, input { font: inherit; color: inherit; background: transparent; border: 1px solid #8889; border-radius: 8px; padding: 9px 14px; }
+  select option { color: #111; }
+  button { cursor: pointer; }
+  button.forte { background: #1565c0; border-color: #1565c0; color: #fff; font-weight: 600; }
+  button.marcado { background: #111; color: #fff; }
+  body.escuro button.marcado { background: #f2f2f2; color: #111; }
+  button:disabled { opacity: .4; cursor: default; }
+  .ancora { position: sticky; top: 0; height: 0; z-index: 10; }
+  #abrirMenu { position: absolute; top: 8px; left: 8px; width: 36px; height: 36px; padding: 2px; border: 0; }
+  #abrirMenu img { width: 100%; height: 100%; }
+  #fundo { position: fixed; inset: 0; background: #0008; z-index: 20; }
+  nav { position: fixed; top: 0; bottom: 0; left: 0; width: 260px; display: flex; flex-direction: column; gap: 8px; padding: 16px; background: #fff; border-right: 1px solid #8886; z-index: 21; }
+  body.escuro nav { background: #000; }
+  [hidden] { display: none !important; }
+  main { padding: 12px 16px 90px 56px; }
+  .dono { font-size: 12px; font-weight: 600; border: 1px solid #8889; border-radius: 20px; padding: 2px 10px; align-self: flex-start; }
+  .barra { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  .grade { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .item { border: 1px solid #8886; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .item.escolhido { border: 3px solid #1565c0; }
+  .mini { width: 100%; height: 170px; object-fit: cover; background: #000; display: block; }
+  .corpo { padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .corpo input, .corpo select { width: 100%; padding: 6px 8px; font-size: 14px; }
+  .etiqueta { font-size: 13px; opacity: .75; }
+  .chave { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+  .chave input { width: 20px; height: 20px; }
+  .envio { border: 2px dashed #8889; border-radius: 12px; padding: 30px; text-align: center; margin-bottom: 16px; }
+  .erro { border: 1px solid #c62828; color: #c62828; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+  .previa { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: center; border: 1px solid #8886; border-radius: 12px; padding: 16px; margin-top: 16px; }
+  .previa video, .previa img { max-height: 360px; max-width: 100%; border-radius: 8px; }
+  h2 { font-size: 17px; margin: 12px 0 8px; }
+  footer { position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 10px; align-items: center; padding: 10px 16px; border-top: 1px solid #8886; background: inherit; }
+  footer span { flex: 1; }
+  body footer { background: #fff; }
+  body.escuro footer { background: #000; }
+</style>
+</head>
+<body>
+<div class="faixa"><img src="../../public/jr.ico" alt=""><time id="agora"></time></div>
+<header>
+  <div class="empresa">
+    <img src="../../src/assets/defaults/lg/lg_def_ope_sistema.svg" alt="">
+    <div><b>JrBordados</b>Empresa nº 1 · (dados de exemplo)<br>Telefone (00) 00000-0000</div>
+  </div>
+  <h1>Fotos e vídeos</h1>
+  <button id="tema" class="direita">Tema</button>
+</header>
+<div class="ancora"><button id="abrirMenu" aria-label="Menu" title="Menu"><img src="../../src/assets/svgs/btn_def_c_menu_off.svg" alt="☰"></button></div>
+<div id="fundo" hidden></div>
+<nav id="menu" hidden>
+  <button data-tela="acervo">Procurar</button>
+  <button data-tela="enviar">Adicionar fotos ou vídeos</button>
+  <button data-tela="juntar">Juntar foto e vídeo</button>
+</nav>
+<main id="tela"></main>
+<footer><span id="msg"></span><button id="voltar">Voltar</button><button id="sair">Sair</button></footer>
+
+<script>
+const BASE = 'file:///D:/Img_vdo_para%20Sliders/';
+const url = (c) => BASE + c.split('/').map(encodeURIComponent).join('/');
+const CATEGORIAS = ['Apliques', 'Bolsas', 'Bonés', 'Fardas', 'Laser', 'Outros'];
+
+const DONOS = { empresa: 'Empresa', cliente: 'Cliente', consumidor: 'Consumidor' };
+const NOMES = { empresa: ['JrBordados'], cliente: ['Cliente exemplo A', 'Cliente exemplo B'], consumidor: ['Consumidor exemplo C', 'Consumidor exemplo D'] };
+const lista = (nomes, atual) => nomes.map(n => `<option ${n === atual ? 'selected' : ''}>${n}</option>`).join('');
+const tiposDono = (atual) => Object.entries(DONOS).map(([v, t]) => `<option value="${v}" ${v === atual ? 'selected' : ''}>${t}</option>`).join('');
+
+const mk = (id, tipo, cat, caminho, home) => ({
+  id, tipo, cat, caminho, home,
+  desc: caminho.split('/').pop().replace(/\.\w+$/, '')
+});
+const itens = [
+  mk(1, 'foto', 'Bolsas', 'Fotos/bolsa bordada.jpg', true),
+  mk(2, 'video', 'Bonés', 'Bonés/Bonés Bordados/Bonés Bordados0.mp4', true),
+  mk(3, 'foto', 'Fardas', 'Fotos/bordado farda infantil 2.jpg', false),
+  mk(4, 'video', 'Apliques', 'Apliques/bordados Apliques0.mp4', false),
+  mk(5, 'foto', 'Outros', 'Fotos/chinelo sandalia 1.jpg', false),
+  mk(6, 'video', 'Laser', 'Laser/Laser Gravação/laser gravação copos0.mp4', true),
+  mk(7, 'foto', 'Laser', 'Fotos/guns n roses tabua laser.jpg', false),
+  mk(8, 'video', 'Bonés', 'Bonés/Bonés textos/Bonés textos0.mp4', false),
+  mk(9, 'foto', 'Outros', 'Fotos/porta joia foil prata dourado (1).jpg', false),
+  mk(10, 'video', 'Laser', 'Laser/Laser Corte e Gravação/laser corte e gravação cortiça.mp4', false),
+  mk(11, 'foto', 'Bolsas', 'Fotos/bordado bolsa infantil.jpg', false),
+  mk(12, 'video', 'Laser', 'Laser/Laser Gravação/laser gravação facas0.mp4', false)
+];
+// Distribuição inventada, só para mostrar como fica.
+itens.forEach(i => {
+  i.dono = [3, 5, 9].includes(i.id) ? 'consumidor' : [1, 7, 11].includes(i.id) ? 'cliente' : 'empresa';
+  i.nome = NOMES[i.dono][0];
+});
+const filtro = { dono: '', tipo: 'todos', cat: '', busca: '' };
+const par = { foto: 0, video: 0 };
+let tela = 'acervo';
+
+const el = document.getElementById('tela');
+const avisar = (t) => { document.getElementById('msg').textContent = t; };
+const midia = (i, extra = '') => i.tipo === 'foto'
+  ? `<img class="mini" src="${url(i.caminho)}" alt="" ${extra}>`
+  : `<video class="mini" src="${url(i.caminho)}#t=1" preload="metadata" muted loop
+       onmouseenter="this.play()" onmouseleave="this.pause()" ${extra}></video>`;
+const opcoes = (atual) => CATEGORIAS.map(c => `<option ${c === atual ? 'selected' : ''}>${c}</option>`).join('');
+const rotulo = (i) => i.tipo === 'foto' ? 'Foto' : '▶ Vídeo';
+
+function visiveis() {
+  return itens.filter(i =>
+    (filtro.tipo === 'todos' || i.tipo === filtro.tipo) &&
+    (!filtro.cat || i.cat === filtro.cat) &&
+    (!filtro.dono || i.dono === filtro.dono) &&
+    i.desc.toLowerCase().includes(filtro.busca.toLowerCase()));
+}
+
+function cartoes() {
+  const achados = visiveis();
+  document.getElementById('grade').innerHTML = achados.map(i => `
+    <div class="item">${midia(i)}
+      <div class="corpo">
+        <span class="etiqueta">${rotulo(i)} · ${i.cat}</span>
+        <input value="${i.desc}" data-desc="${i.id}" aria-label="Descrição">
+        <span class="etiqueta">De quem é:</span>
+        <select data-dono="${i.id}" aria-label="De quem é">${tiposDono(i.dono)}</select>
+        <select data-nome="${i.id}" aria-label="Nome" ${i.dono === 'empresa' ? 'hidden' : ''}>${lista(NOMES[i.dono], i.nome)}</select>
+        <label class="chave"><input type="checkbox" data-home="${i.id}" ${i.home ? 'checked' : ''}> Aparece na Home</label>
+      </div>
+    </div>`).join('') || '<p>Nada encontrado.</p>';
+  avisar(`${achados.length} item(ns). Passe o mouse num vídeo para assistir.`);
+}
+
+const telas = {
+  acervo() {
+    el.innerHTML = `<div class="barra">
+      ${[['foto', 'Fotos'], ['video', 'Vídeos'], ['todos', 'Todos']].map(([v, t]) =>
+        `<button data-tipo="${v}" class="${filtro.tipo === v ? 'marcado' : ''}">${t}</button>`).join('')}
+      <select id="cat"><option value="">Todas as categorias</option>${opcoes(filtro.cat)}</select>
+      <select id="dono"><option value="">De qualquer dono</option>${tiposDono(filtro.dono)}</select>
+      <input id="busca" placeholder="Procurar pela descrição" value="${filtro.busca}">
+    </div><div class="grade" id="grade"></div>`;
+    cartoes();
+  },
+  enviar() {
+    el.innerHTML = `<div class="envio">
+        <button class="forte" id="escolher">Escolher fotos ou vídeos no computador</button>
+        <p class="etiqueta" style="margin-top:8px">Pode escolher vários de uma vez.</p>
+        <input type="file" id="arquivos" multiple accept="image/*,video/mp4" hidden>
+      </div><div id="avisos"></div><div id="novos"></div>`;
+    avisar('Passo 1: escolha os arquivos. (No protótipo nada é enviado.)');
+  },
+  juntar() {
+    const coluna = (tipo, titulo) => `<h2>${titulo}</h2><div class="grade">${itens.filter(i => i.tipo === tipo).map(i => `
+      <div class="item ${par[tipo] === i.id ? 'escolhido' : ''}" data-par="${tipo}" data-id="${i.id}">${midia(i)}
+        <div class="corpo"><span class="etiqueta">${i.desc}</span></div></div>`).join('')}</div>`;
+    const f = itens.find(i => i.id === par.foto), v = itens.find(i => i.id === par.video);
+    el.innerHTML = `<div class="previa">
+        ${f && v ? `<video src="${url(v.caminho)}" controls muted autoplay loop></video>
+          <img src="${url(f.caminho)}" alt=""><p>${f.desc}</p>` : '<p>Toque em <b>uma foto</b> e em <b>um vídeo</b> abaixo para ver como ficará.</p>'}
+        <button class="forte" id="salvar" ${f && v ? '' : 'disabled'}>Salvar junção</button>
+      </div>${coluna('foto', '1. Escolha a foto')}${coluna('video', '2. Escolha o vídeo')}`;
+    avisar(f && v ? 'Confira e salve.' : 'Escolha uma foto e um vídeo.');
+  }
+};
+
+const menu = (aberto) => { document.getElementById('menu').hidden = document.getElementById('fundo').hidden = !aberto; };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(false); });
+const relogio = () => { document.getElementById('agora').textContent = new Date().toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+relogio(); setInterval(relogio, 15000);
+
+function abrir(t) {
+  tela = t;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('marcado', b.dataset.tela === t));
+  telas[t]();
+  scrollTo(0, 0);
+}
+
+function revisar(arquivos) {
+  const recusados = [], aceitos = [];
+  for (const a of arquivos) {
+    const video = a.type === 'video/mp4', foto = a.type.startsWith('image/');
+    if (!video && !foto) recusados.push(`${a.name}: este tipo de arquivo não é aceito.`);
+    else if (a.size > (video ? 20 : 5) * 1048576) recusados.push(`${a.name}: este ${video ? 'vídeo' : 'arquivo de foto'} é grande demais.`);
+    else aceitos.push({ a, tipo: video ? 'video' : 'foto' });
+  }
+  document.getElementById('avisos').innerHTML = recusados.map(r => `<div class="erro">${r}</div>`).join('');
+  document.getElementById('novos').innerHTML = aceitos.length ? `
+    <div class="barra"><b>Passo 2: de quem são, descrição e categoria</b>
+      <select id="donoNovo">${tiposDono('empresa')}</select>
+      <select id="nomeNovo" hidden></select>
+      <select id="todas"><option value="">Mesma categoria para todos…</option>${opcoes('')}</select></div>
+    <div class="grade">${aceitos.map(({ a, tipo }) => {
+      const u = URL.createObjectURL(a);
+      return `<div class="item">${tipo === 'foto' ? `<img class="mini" src="${u}" alt="">` : `<video class="mini" src="${u}#t=1" muted></video>`}
+        <div class="corpo"><input value="${a.name.replace(/\.\w+$/, '').replaceAll('"', '')}"><select class="nova">${opcoes('Outros')}</select></div></div>`;
+    }).join('')}</div>
+    <p style="margin-top:14px"><button class="forte" id="guardar">Passo 3: Guardar ${aceitos.length} arquivo(s)</button></p>` : '';
+  avisar(`${aceitos.length} aceito(s), ${recusados.length} recusado(s).`);
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button, [data-par]');
+  if (e.target.id === 'fundo') return menu(false);
+  if (!b) return;
+  if (b.id === 'abrirMenu') return menu(true);
+  if (b.dataset.tela || b.id === 'sair') menu(false);
+  if (b.id === 'sair') return avisar('Protótipo: aqui o sistema seria fechado.');
+  if (b.dataset.tela) abrir(b.dataset.tela);
+  else if (b.dataset.tipo) { filtro.tipo = b.dataset.tipo; abrir('acervo'); }
+  else if (b.dataset.par) { par[b.dataset.par] = Number(b.dataset.id); const y = scrollY; telas.juntar(); scrollTo(0, y); }
+  else if (b.id === 'tema') document.body.classList.toggle('escuro');
+  else if (b.id === 'voltar') abrir('acervo');
+  else if (b.id === 'escolher') document.getElementById('arquivos').click();
+  else if (b.id === 'guardar') avisar('Protótipo: no sistema, os arquivos seriam guardados agora.');
+  else if (b.id === 'salvar') avisar('Protótipo: junção salva. Para desfazer, nada é apagado.');
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.dono) { const i = itens.find(x => x.id === Number(t.dataset.dono)); i.dono = t.value; i.nome = NOMES[t.value][0]; cartoes(); }
+  else if (t.dataset.nome) { itens.find(x => x.id === Number(t.dataset.nome)).nome = t.value; cartoes(); }
+  else if (t.id === 'dono') { filtro.dono = t.value; cartoes(); }
+  else if (t.id === 'donoNovo') { const n = document.getElementById('nomeNovo'); n.innerHTML = lista(NOMES[t.value]); n.hidden = t.value === 'empresa'; }
+  else if (t.id === 'arquivos') revisar(t.files);
+  else if (t.id === 'cat') { filtro.cat = t.value; cartoes(); }
+  else if (t.id === 'todas' && t.value) document.querySelectorAll('select.nova').forEach(s => { s.value = t.value; });
+  else if (t.dataset.home) { itens.find(i => i.id === Number(t.dataset.home)).home = t.checked; avisar(t.checked ? 'Vai aparecer na Home.' : 'Escondido da Home.'); }
+  else if (t.dataset.desc) itens.find(i => i.id === Number(t.dataset.desc)).desc = t.value.replace(/["<>]/g, '');
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'busca') { filtro.busca = e.target.value; cartoes(); }
+});
+abrir('acervo');
+</script>
+</body>
+</html>
