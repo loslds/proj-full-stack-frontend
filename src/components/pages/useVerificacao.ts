@@ -18,6 +18,8 @@ export function useVerificacao() {
     problemas: [],
   });
   const [tentativa, setTentativa] = React.useState(0);
+  // O que o servidor conferiu, linha a linha (janela de checagem).
+  const [relatorio, setRelatorio] = React.useState<string[]>(['Iniciando verificação do sistema...']);
 
   React.useEffect(() => {
     const controle = new AbortController();
@@ -32,11 +34,23 @@ export function useVerificacao() {
     api
       .get<SystemHealthResult>('/system/health', { signal: controle.signal })
       .then(({ data }) => {
+        setRelatorio([
+          `🗄️ Database: ${data.database}`,
+          `📦 Tabelas encontradas: ${data.existingTables.length}`,
+          data.missingTables.length > 0
+            ? `⚠️ Tabelas ausentes: ${data.missingTables.join(', ')}`
+            : '✅ Todas as tabelas necessárias estão presentes.',
+          '— Detalhes das tabelas —',
+          ...(data.steps ?? []).map((passo) => passo.message),
+        ]);
         const faltando = data.missingTables.map((tabela) => `Tabela ausente: ${tabela}`);
         concluir(data.success && faltando.length === 0 ? [] : faltando.length ? faltando : ['O banco de dados não passou na verificação.']);
       })
       .catch(() => {
-        if (!controle.signal.aborted) concluir(['O servidor não respondeu: não foi possível verificar o banco de dados.']);
+        if (controle.signal.aborted) return;
+        const aviso = 'O servidor não respondeu: não foi possível verificar o banco de dados.';
+        setRelatorio([`❌ ${aviso}`]);
+        concluir([aviso]);
       });
 
     return () => controle.abort();
@@ -47,5 +61,5 @@ export function useVerificacao() {
     setTentativa((n) => n + 1);
   };
 
-  return { ...resultado, verificarDeNovo };
+  return { ...resultado, relatorio, verificarDeNovo };
 }

@@ -21,6 +21,7 @@ import type { ConfigPagina, ItemMenu } from '@/layoutpadrao';
 import { useSlidesHome } from './useSlidesHome';
 import { useInstalacao } from './useInstalacao';
 import { useVerificacao } from './useVerificacao';
+import { AvisosIniciais } from './AvisosIniciais';
 import { FiltroSlides } from './FiltroSlides';
 import { filtrarSlides, type TipoSlide } from './filtrarSlides';
 
@@ -249,6 +250,15 @@ const Home: React.FC = () => {
           </Saudacao>
         )}
       </LayoutPadrao>
+
+      {/* Janelas de abertura: checagem e, se for o caso, sistema inoperante. */}
+      {!state.ismaster && (
+        <AvisosIniciais
+          situacao={verificacao.situacao}
+          relatorio={verificacao.relatorio}
+          incompleta={incompleta}
+        />
+      )}
 
       {/* Abortar a chave-master: pede confirmação antes de sair do modo master. */}
       {abortarMaster && (
