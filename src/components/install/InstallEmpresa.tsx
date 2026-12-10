@@ -5,10 +5,13 @@ import api_adm from '@/api/api_adm';
 
 import { TelaInstalacao } from './TelaInstalacao';
 import { CamposContato } from './CamposContato';
+import { CampoLogo } from './CampoLogo';
 import { contatoVazio, type CadastroInicial, type DadosEmpresa } from './tipos';
 
 const InstallEmpresa: React.FC = () => {
-  const [dados, setDados] = React.useState<DadosEmpresa>({ ...contatoVazio, id_pessoas: 0, nome: '', fantasy: '' });
+  const [dados, setDados] = React.useState<DadosEmpresa>({
+    ...contatoVazio, id_pessoas: 0, nome: '', fantasy: '', logo: '', logo_atual: '',
+  });
   const [alterada, setAlterada] = React.useState(false);
   const [tipos, setTipos] = React.useState<{ id: number; sigla: string }[]>([]);
 
@@ -40,7 +43,10 @@ const InstallEmpresa: React.FC = () => {
       onCarregar={carregar}
       montarCorpo={() => dados}
       alterada={alterada}
-      onEnviado={() => setAlterada(false)}
+      onEnviado={() => {
+        setDados((a) => ({ ...a, logo: '' }));
+        setAlterada(false);
+      }}
     >
       {() => (
         <>
@@ -66,6 +72,7 @@ const InstallEmpresa: React.FC = () => {
             <input required inputMode="numeric" maxLength={18} value={dados.documento} onChange={(e) => mudar({ documento: e.target.value })} />
           </label>
           <CamposContato dados={dados} emailObrigatorio onMudar={mudar} />
+          <CampoLogo svg={dados.logo || dados.logo_atual} onEscolher={(logo) => mudar({ logo })} />
         </>
       )}
     </TelaInstalacao>

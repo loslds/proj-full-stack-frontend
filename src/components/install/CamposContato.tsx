@@ -3,6 +3,7 @@
 import React from 'react';
 import api_adm from '@/api/api_adm';
 import { CampoCelular } from './CampoCelular';
+import { mascaraTelefone } from './mascaraCelular';
 import type { Contato } from './tipos';
 
 interface Props {
@@ -54,6 +55,28 @@ export const CamposContato: React.FC<Props> = ({ dados, emailObrigatorio, onMuda
             })
           } />
         Este número tem WhatsApp
+      </label>
+      <label>
+        Telefone fixo
+        <input
+          inputMode="tel"
+          placeholder="(11) 3333-4444"
+          pattern={'\\(\\d{2}\\) \\d{4}-\\d{4}'}
+          title="Complete o número: (11) 3333-4444"
+          value={mascaraTelefone(dados.fone_fixo, false)}
+          onChange={(e) => onMudar({ fone_fixo: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+        />
+      </label>
+      <label>
+        Telefone para contato
+        <input
+          inputMode="tel"
+          placeholder="fixo ou celular, com DDD"
+          pattern={'\\(\\d{2}\\) (\\d \\d{4}|\\d{4})-\\d{4}'}
+          title="Complete o número com o DDD"
+          value={mascaraTelefone(dados.fone_contacto, true)}
+          onChange={(e) => onMudar({ fone_contacto: e.target.value.replace(/\D/g, '').slice(0, 11) })}
+        />
       </label>
       <label>
         E-mail{emailObrigatorio && ' *'}

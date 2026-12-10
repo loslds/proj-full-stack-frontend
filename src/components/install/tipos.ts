@@ -4,6 +4,8 @@ export interface Contato {
   documento: string;
   celular: string;
   tem_whatsapp: boolean;
+  fone_fixo: string;
+  fone_contacto: string;
   email: string;
   cep: string;
   endereco: string;
@@ -17,6 +19,10 @@ export interface DadosEmpresa extends Contato {
   id_pessoas: number;
   nome: string;
   fantasy: string;
+  /** logo novo (SVG), vazio = manter */
+  logo: string;
+  /** logo já gravado */
+  logo_atual: string;
 }
 
 export interface DadosResponsavel extends Contato {
@@ -50,6 +56,8 @@ export const contatoVazio: Contato = {
   documento: '',
   celular: '',
   tem_whatsapp: false,
+  fone_fixo: '',
+  fone_contacto: '',
   email: '',
   cep: '',
   endereco: '',
