@@ -65,8 +65,9 @@ export const CardHlpInstall = ({ imgpnl, onclosesair }: PropsCardHlpInstall) => 
 
         <h3>Pronto.</h3>
         <p>
-          Os módulos são liberados e o item Instalação fica desligado. A entrada
-          pela tela de Login ainda está em preparação.
+          Ao Concluir, o sistema volta para a Home e encerra a senha-master. Ali
+          fica somente o acesso pelo Login; os módulos abrem depois de entrar.
+          A tela de Login ainda está em preparação.
         </p>
 
         <h3>Atenção:</h3>

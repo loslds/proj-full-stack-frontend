@@ -136,7 +136,16 @@ export const TelaInstalacao: React.FC<Props> = ({
         id: 'continuar',
         rotulo: ultima ? 'Concluir' : 'Continuar',
         desabilitado: !state.ismaster || !pronta,
-        onClick: () => navigate(ultima ? '/' : `/install/${ETAPAS[indice + 1].id}`),
+        // Concluir encerra a instalação: volta à Home sem a senha-master,
+        // onde só resta o acesso pelo Login.
+        onClick: () => {
+          if (!ultima) {
+            navigate(`/install/${ETAPAS[indice + 1].id}`);
+            return;
+          }
+          navigate('/');
+          logoutMaster(dispatch);
+        },
       },
     ],
   };

@@ -37,6 +37,7 @@ import btnExpedicao from '@/assets/defaults/btn/btn_def_mod_c_expedicao.svg';
 import btnAdministracao from '@/assets/defaults/btn/btn_def_mod_c_administracao.svg';
 import btnConfig from '@/assets/defaults/btn/btn_def_mod_c_config.svg';
 import btnSair from '@/assets/defaults/btn/btn_def_c_sair.svg';
+import btnLogin from '@/assets/defaults/btn/btn_def_ope_q_login.svg';
 import btnAvatar from '@/assets/defaults/btn/btn_def_q_avatar.svg';
 import btnMaster from '@/assets/defaults/btn/btn_def_q_master.svg';
 import btnFechar from '@/assets/defaults/btn/btn_def_q_close.svg';
@@ -146,7 +147,8 @@ const Home: React.FC = () => {
    * Item de ACESSO do menu:
    * - chave-master ativa: "Master"; clicar abre a janela para abortá-la;
    * - usuário logado: o avatar; clicar mostra os dados dele;
-   * - senão: nada. O login geral volta quando o sistema tiver usuários.
+   * - senão, com a instalação concluída: "Login", o acesso ao sistema;
+   * - senão (ainda instalando): nada.
    */
   const itemAcesso: ItemMenu | null = state.ismaster
     ? { id: 'master', rotulo: 'Master (abortar)', imagem: btnMaster, onClick: () => setAbortarMaster(true) }
@@ -157,7 +159,11 @@ const Home: React.FC = () => {
           imagem: state.id_img_user > 0 && state.img_svg_user ? state.img_svg_user : btnAvatar,
           onClick: () => setDadosUsuario(true),
         }
-      : null;
+      : instalacaoCompleta === true
+        ? { id: 'login', rotulo: 'Login', imagem: btnLogin, desabilitado: !liberado, onClick: () => navigate('/login') }
+        : null;
+  // Os módulos só abrem para quem entrou: pelo login ou com a chave-master.
+  const semAcesso = !state.ismaster && !state.logado;
 
   /**
    * Cadastro incompleto: módulos desabilitados para todos.
@@ -179,7 +185,7 @@ const Home: React.FC = () => {
     ...modulos.map((m) => {
       const configComErro = m.id === 'config' && comErro && state.ismaster;
       if (configComErro) return m;
-      return incompleta || !liberado ? { ...m, desabilitado: true } : m;
+      return incompleta || !liberado || semAcesso ? { ...m, desabilitado: true } : m;
     }),
     ...(itemAcesso ? [itemAcesso] : []),
     // Enquanto falta o cadastro inicial: o passo a passo da instalação.
@@ -225,7 +231,9 @@ const Home: React.FC = () => {
                 ? primeiroAcesso
                   ? 'Primeiro acesso: abra o menu e escolha Instalação.'
                   : 'Sistema ainda não instalado: entre com a senha-master.'
-                : mensagem
+                : instalacaoCompleta === true && semAcesso && mensagem === 'Aguardando seleção...'
+                  ? 'Faça o Login para acessar o sistema.'
+                  : mensagem
         }
       >
         <Saudacao>Bem-vindo à HOME.</Saudacao>
