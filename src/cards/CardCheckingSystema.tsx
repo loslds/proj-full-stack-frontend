@@ -10,30 +10,12 @@ interface PropsCardCheckingSystema {
   messages: string[];
   systemOk: boolean | null; 
   onClose?: () => void;
-  onAutoCloseCountdown?: (secondsLeft: number) => void; // callback mantido
 }
 export const CardCheckingSystema: React.FC<PropsCardCheckingSystema> = ({
   messages,
   systemOk,
   onClose,
-  onAutoCloseCountdown,
   }) => {
-  // Temporizador interno para auto fechamento do modal
-  React.useEffect(() => {
-    if (systemOk === true) {
-      let counter = 3000; // contador interno
-      const interval = setInterval(() => {
-        counter -= 1;
-        onAutoCloseCountdown?.(counter); // callback para Home ou outro lugar
-        if (counter <= 0) {
-          clearInterval(interval);
-          onClose?.(); // fecha modal automaticamente
-        }
-      }, 1000);
-      return () => clearInterval(interval);
-    }
-  }, [systemOk, onClose, onAutoCloseCountdown]);
-
   return (
     <ThemeProvider theme={light}>
       <ContentSysMainItens>
@@ -61,7 +43,9 @@ export const CardCheckingSystema: React.FC<PropsCardCheckingSystema> = ({
           texto={
             systemOk === false
               ? "A verificação falhou. click na imagem abaixo ou aqui >"
-              : "Para sair, aguarde a conclusão da verificação..."
+              : systemOk === true
+                ? "Verificação concluída. Click na imagem abaixo ou aqui >"
+                : "Para sair, aguarde a conclusão da verificação..."
           }  
         />
         {systemOk === null && (

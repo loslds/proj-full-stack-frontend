@@ -1,8 +1,9 @@
 // C:\repository\proj-full-stack-frontend\src\components\pages\AvisosIniciais.tsx
 //
 // Janelas de abertura da Home, na mesma ordem da Home antiga:
-//   1. checagem do banco de dados e das tabelas;
-//   2. "sistema inoperante", se a checagem falhou ou falta o cadastro inicial.
+//   1. checagem do banco de dados e das tabelas (só fecha pelo botão);
+//   2. "sistema inoperante", se a checagem falhou ou falta o cadastro inicial
+//      (fecha sozinha).
 // Ao fechar, a Home fica livre para a senha-master e a Instalação.
 // Aparecem uma vez por abertura do sistema (voltam depois de um F5).
 // PROVISÓRIAS: a dona vai tirá-las quando o sistema estiver pronto.
@@ -54,8 +55,8 @@ export const AvisosIniciais: React.FC<Props> = ({ situacao, relatorio, incomplet
         titulo="Verificação de Checagem do Sistema"
         onclose={fecharChecagem}
       >
-        <div style={{ overflow: 'auto', minHeight: 0 }}>
-          {situacao === 'ok' && <AutoCloseTimer seconds={6} onClose={fecharChecagem} />}
+        {/* só a lista rola: o título e o botão fechar do modal ficam à vista */}
+        <div style={{ overflow: 'auto', maxHeight: '62vh' }}>
           <CardCheckingSystema
             messages={relatorio}
             systemOk={situacao === 'verificando' ? null : situacao === 'ok'}

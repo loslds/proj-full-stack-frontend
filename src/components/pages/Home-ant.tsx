@@ -773,10 +773,7 @@ return (
             <CardCheckingSystema
               messages={systemMessages}
               systemOk={systemOk}
-              onClose={() => setShowSystemCheckModal(false)}
-              onAutoCloseCountdown={(secondsLeft: number) => {
-                if (secondsLeft <= 0) setShowSystemCheckModal(false);
-              }}/>
+              onClose={() => setShowSystemCheckModal(false)}/>
           </PageModal>
           ) : null
         }
