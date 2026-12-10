@@ -12,6 +12,8 @@ import { HeaderPadrao } from './HeaderPadrao';
 import { MenuGaveta } from './MenuGaveta';
 import { RodapePadrao } from './RodapePadrao';
 import type { PropsLayoutPadrao } from './tipos';
+import { useAcessoContext } from '@/components/contexts/ContextAcesso';
+import lgEmpresaPadrao from '@/assets/defaults/lg/lg_def_ope_default.svg';
 
 import btnMenu from '@/assets/svgs/btn_def_c_menu_off.svg';
 
@@ -30,10 +32,17 @@ export const LayoutPadrao: React.FC<PropsLayoutPadrao> = ({
   const fecharMenu = React.useCallback(() => setMenuAberto(false), []);
   const temMenu = (config.itensMenu?.length ?? 0) > 0;
 
+  // Com usuário logado, o cabeçalho de todas as páginas mostra a EMPRESA dele:
+  // o logo cadastrado ou, se não houver, o logo padrão.
+  const { state } = useAcessoContext();
+  const configHeader = state.logado
+    ? { ...config, logo: state.logo_svg_emp || lgEmpresaPadrao, titleLogo: state.fantemp || 'Empresa' }
+    : config;
+
   return (
     <S.Pagina>
       <HeaderPadrao
-        config={config}
+        config={configHeader}
         temaEscuro={temaEscuro}
         onAlternarTema={onAlternarTema}
         botoesExtras={botoesExtras}

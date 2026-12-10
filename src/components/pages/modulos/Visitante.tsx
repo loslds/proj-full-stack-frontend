@@ -37,6 +37,7 @@ import btn_def_q_close from '../../../assets/defaults/btn/btn_def_q_close.svg';
 import pnl_def_ope_negado from '../../../assets/defaults/pnl/pnl_def_ope_negacao.svg';
 // Heard
 import lg_def_ope_sistema from "../../../assets/defaults/lg/lg_def_ope_sistema.svg";
+import lg_def_ope_default from '../../../assets/defaults/lg/lg_def_ope_default.svg';
 //
 import { CardHlpHomeEmpLogo } from '../../../cards/CardHlpHomeEmpLogo';
 import { CardHlpHomePage } from '../../../cards/CardHlpHomePage';
@@ -165,7 +166,9 @@ React.useEffect(() => {
   const imagemLogoEmpresa =
     state.id_logo_emp > 0 && state.logo_svg_emp?.trim()
     ? state.logo_svg_emp
-    : lg_def_ope_sistema;
+    : state.logado
+      ? lg_def_ope_default
+      : lg_def_ope_sistema;
   
   const imagemLogin =
     !state.logado

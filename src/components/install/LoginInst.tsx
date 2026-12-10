@@ -125,7 +125,7 @@ const Resgate = styled.button`
 interface RespostaLogin {
   token: string;
   usuario: { id: number; nome: string };
-  empresa: { id: number; nome: string; fantasy: string };
+  empresa: { id: number; nome: string; fantasy: string; logo: string };
 }
 
 interface ErroLogin {
@@ -198,6 +198,12 @@ const LoginInst: React.FC = () => {
       dispatch({ type: 'id_emp', payload: data.empresa.id });
       dispatch({ type: 'nomeemp', payload: data.empresa.nome });
       dispatch({ type: 'fantemp', payload: data.empresa.fantasy });
+      const { logo } = data.empresa;
+      dispatch({ type: 'id_logo_emp', payload: logo ? data.empresa.id : 0 });
+      dispatch({
+        type: 'logo_svg_emp',
+        payload: logo ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(logo)}` : '',
+      });
       navigate('/');
     } catch (erro) {
       const resposta = axios.isAxiosError<ErroLogin>(erro) ? erro.response : undefined;
