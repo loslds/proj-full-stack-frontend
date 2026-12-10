@@ -129,3 +129,7 @@ Não corrija sem pedido; não repita em código novo.
 - URL fixa `http://localhost:5000` em `src/api/api.ts`, `pages/Home.tsx`, `pages/modulos/Config.tsx` e `funcs/funcs/InstallSys.tsx`.
 - Maioria dos imports ainda é relativa (`../`), não `@/`.
 - Há `console.log` de depuração em alguns arquivos.
+
+## Backup do banco
+
+**SEMPRE** que um terminal de trabalho for fechado, faça o backup do banco. Detalhes em `../../proj-full-stack-backend/docs/regras-de-ouro.md`.
