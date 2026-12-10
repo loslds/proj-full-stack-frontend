@@ -160,7 +160,7 @@ const Home: React.FC = () => {
           onClick: () => setDadosUsuario(true),
         }
       : instalacaoCompleta === true
-        ? { id: 'login', rotulo: 'Login', imagem: btnLogin, desabilitado: !liberado, onClick: () => navigate('/login') }
+        ? { id: 'login', rotulo: 'Login', imagem: btnLogin, desabilitado: !liberado, onClick: () => navigate('/login-inst') }
         : null;
   // Os módulos só abrem para quem entrou: pelo login ou com a chave-master.
   const semAcesso = !state.ismaster && !state.logado;

@@ -12,7 +12,6 @@ import Home from "./components/pages/Home";
 import InstallEmpresa from "./components/install/InstallEmpresa";
 import InstallCadastro from "./components/install/InstallCadastro";
 import InstallUsuario from "./components/install/InstallUsuario";
-import Login from "./components/pages/Login";
 import LoginInst from "./components/install/LoginInst";
 import Visitante from "./components/pages/modulos/Visitante";
 import Config from "./components/pages/modulos/Config";
@@ -29,11 +28,9 @@ export const RouteList: IRoute[] = [
   { path: "/install/empresa", element: <InstallEmpresa /> },
   { path: "/install/cadastro", element: <InstallCadastro /> },
   { path: "/install/usuario", element: <InstallUsuario /> },
-  // Login da instalação (ainda não ligado ao servidor)
+  // Acesso ao sistema depois da instalação.
+  // O login antigo (pages/Login.tsx) está fora do índice.
   { path: "/login-inst", element: <LoginInst /> },
-
-  // Login geral: o acesso ao sistema depois da instalação concluída
-  { path: "/login", element: <Login /> },
 
   // Módulos que já existem
   { path: "/modulos/visitante", element: <Visitante /> },

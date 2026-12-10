@@ -1,15 +1,17 @@
 // C:\repository\proj-full-stack-frontend\src\components\install\LoginInst.tsx
 //
-// LOGIN DA INSTALAÇÃO, rota "/login-inst" (antes LoginNova, "/nova-login").
-// SÓ VISUAL: ainda não chama o backend. As empresas são de demonstração e
-// os botões "Simular" mostram as mensagens que o backend devolve
-// (POST /api/auth/login: 401 "Acesso negado.", 423 bloqueado com minutos,
-// 423 com resgate).
-// O login geral (pages/Login.tsx) fica para quando o sistema já tiver usuários.
+// ACESSO AO SISTEMA depois da instalação, rota "/login-inst".
+// Entra pelo backend: GET /api/auth/empresas e POST /api/auth/login
+// (401 "Acesso negado.", 423 bloqueado com os minutos ou com resgate).
+// O resgate de acesso ainda não existe.
 
 import React from 'react';
 import styled, { ThemeProvider } from 'styled-components';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+
+import api from '@/api/api';
+import { useAcessoContext } from '@/components/contexts/ContextAcesso';
 
 import light from '@/themes/light';
 import dark from '@/themes/dark';
@@ -120,39 +122,17 @@ const Resgate = styled.button`
   cursor: pointer;
 `;
 
-const Simular = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding-top: 10px;
-  border-top: 1px dashed ${({ theme }) => theme.colors.borderColor};
-  font-size: 12px;
-`;
+interface RespostaLogin {
+  token: string;
+  usuario: { id: number; nome: string };
+  empresa: { id: number; nome: string; fantasy: string };
+}
 
-const Chip = styled.button`
-  padding: 3px 8px;
-  font-size: 12px;
-  color: ${({ theme }) => theme.colors.textColor};
-  background: ${({ theme }) => theme.colors.backgroundColor};
-  border: 1px solid ${({ theme }) => theme.colors.borderColor};
-  border-radius: 12px;
-  cursor: pointer;
-  &:hover {
-    background: ${({ theme }) => theme.colors.hoverColor};
-  }
-`;
-
-// ------------------------------------------------------------
-// Dados de demonstração
-// ------------------------------------------------------------
-
-/** Depois vem do backend (lista pública de empresas). */
-const EMPRESAS_DEMO = [
-  { id: 1, nome: 'JR Bordados' },
-  { id: 2, nome: 'Empresa de teste' },
-];
+interface ErroLogin {
+  message?: string;
+  minutos_restantes?: number;
+  resgate?: boolean;
+}
 
 type Aviso = { tipo: 'erro' | 'bloqueio'; texto: string } | null;
 
@@ -170,8 +150,26 @@ const LoginInst: React.FC = () => {
   const [segredo, setSegredo] = React.useState('');
   const [porPin, setPorPin] = React.useState(false);
   const [aviso, setAviso] = React.useState<Aviso>(null);
+  const [empresas, setEmpresas] = React.useState<{ id: number; fantasy: string }[]>([]);
+  const [entrando, setEntrando] = React.useState(false);
+  const { dispatch } = useAcessoContext();
 
-  const entrar = (evento?: React.FormEvent) => {
+  React.useEffect(() => {
+    const controle = new AbortController();
+    api
+      .get<{ empresas: { id: number; fantasy: string }[] }>('/auth/empresas', { signal: controle.signal })
+      .then(({ data }) => {
+        setEmpresas(data.empresas);
+        // com uma só empresa ela já vem escolhida
+        if (data.empresas.length === 1) setIdEmpresa(String(data.empresas[0].id));
+      })
+      .catch(() => {
+        if (!controle.signal.aborted) setMensagem('Não foi possível falar com o servidor.');
+      });
+    return () => controle.abort();
+  }, []);
+
+  const entrar = async (evento?: React.FormEvent) => {
     evento?.preventDefault();
 
     if (!idEmpresa) return setAviso({ tipo: 'erro', texto: 'Escolha a empresa.' });
@@ -180,9 +178,46 @@ const LoginInst: React.FC = () => {
     }
     if (!segredo) return setAviso({ tipo: 'erro', texto: porPin ? 'Digite o PIN.' : 'Digite a senha.' });
 
-    // Tela piloto: ainda não chama o backend.
+    if (entrando) return;
     setAviso(null);
-    setMensagem('Piloto visual: o login ainda não chama o backend.');
+    setEntrando(true);
+    setMensagem('Entrando...');
+    try {
+      const { data } = await api.post<RespostaLogin>('/auth/login', {
+        id_empresas: Number(idEmpresa),
+        identificador: identificador.trim(),
+        senha: segredo,
+        modo: porPin ? 'pin' : 'senha',
+      });
+      localStorage.setItem('token_aut', data.token);
+      dispatch({ type: 'auth', payload: data.token });
+      dispatch({ type: 'logado', payload: true });
+      dispatch({ type: 'identificador', payload: identificador.trim() });
+      dispatch({ type: 'id_user', payload: data.usuario.id });
+      dispatch({ type: 'nomeuser', payload: data.usuario.nome });
+      dispatch({ type: 'id_emp', payload: data.empresa.id });
+      dispatch({ type: 'nomeemp', payload: data.empresa.nome });
+      dispatch({ type: 'fantemp', payload: data.empresa.fantasy });
+      navigate('/');
+    } catch (erro) {
+      const resposta = axios.isAxiosError<ErroLogin>(erro) ? erro.response : undefined;
+      if (!resposta) {
+        setMensagem('Não foi possível falar com o servidor.');
+      } else {
+        const { message = 'Acesso negado.', minutos_restantes, resgate } = resposta.data;
+        setAviso({
+          tipo: resposta.status === 423 ? 'bloqueio' : 'erro',
+          texto:
+            message +
+            (minutos_restantes ? ` Tente novamente em ${minutos_restantes} min.` : '') +
+            (resgate ? ' Fale com o administrador.' : ''),
+        });
+        setMensagem('Não foi possível entrar.');
+      }
+      setSegredo('');
+    } finally {
+      setEntrando(false);
+    }
   };
 
   const trocarModo = () => {
@@ -192,7 +227,7 @@ const LoginInst: React.FC = () => {
   };
 
   const config: ConfigPagina = {
-    titulo: 'Login da Instalação',
+    titulo: 'Login',
     logo: lgSistema,
     titleLogo: 'Sistema',
     titleAjuda: 'Ajuda do Login',
@@ -220,9 +255,9 @@ const LoginInst: React.FC = () => {
               Empresa
               <Seletor value={idEmpresa} onChange={(e) => setIdEmpresa(e.target.value)}>
                 <option value="">Selecione a empresa...</option>
-                {EMPRESAS_DEMO.map((empresa) => (
+                {empresas.map((empresa) => (
                   <option key={empresa.id} value={empresa.id}>
-                    {empresa.nome}
+                    {empresa.fantasy}
                   </option>
                 ))}
               </Seletor>
@@ -266,35 +301,11 @@ const LoginInst: React.FC = () => {
               </Aviso>
             )}
 
-            <Resgate type="button" onClick={() => setMensagem('Resgate: ainda não existe (próxima etapa).')}>
+            <Resgate type="button" onClick={() => setMensagem('O resgate ainda não existe: fale com o administrador.')}>
               Esqueci minha senha / Resgatar acesso
             </Resgate>
-
-            <Simular>
-              <span>Simular resposta:</span>
-              <Chip type="button" onClick={() => setAviso({ tipo: 'erro', texto: 'Acesso negado.' })}>
-                Acesso negado
-              </Chip>
-              <Chip
-                type="button"
-                onClick={() =>
-                  setAviso({ tipo: 'bloqueio', texto: 'Acesso bloqueado temporariamente. Tente novamente em 12 min.' })
-                }
-              >
-                Bloqueado 12 min
-              </Chip>
-              <Chip
-                type="button"
-                onClick={() =>
-                  setAviso({ tipo: 'bloqueio', texto: 'Acesso bloqueado. Use o resgate abaixo para recuperar o acesso.' })
-                }
-              >
-                Até o resgate
-              </Chip>
-              <Chip type="button" onClick={() => setAviso(null)}>
-                Limpar
-              </Chip>
-            </Simular>
+            {/* o botão Entrar fica no rodapé, fora do formulário: este faz o Enter funcionar */}
+            <button type="submit" hidden />
           </Caixa>
         </Centro>
       </LayoutPadrao>

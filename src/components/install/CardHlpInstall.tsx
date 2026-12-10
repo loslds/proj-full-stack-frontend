@@ -67,7 +67,8 @@ export const CardHlpInstall = ({ imgpnl, onclosesair }: PropsCardHlpInstall) => 
         <p>
           Ao Concluir, o sistema volta para a Home e encerra a senha-master. Ali
           fica somente o acesso pelo Login; os módulos abrem depois de entrar.
-          A tela de Login ainda está em preparação.
+          No Login, escolha a empresa e use o nome de acesso e a senha (ou o PIN)
+          que você criou.
         </p>
 
         <h3>Atenção:</h3>
