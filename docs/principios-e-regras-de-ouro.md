@@ -126,6 +126,6 @@ src/
 
 Não corrija sem pedido; não repita em código novo.
 
-- URL fixa `http://localhost:5000` em `src/api/api.ts`, `pages/Home.tsx`, `pages/modulos/Config.tsx` e `funcs/funcs/InstallSys.tsx`.
+- URL fixa `http://localhost:5000` em `src/api/api.ts`, `pages/Home.tsx`, `pages/Home-ant.tsx`, `pages/modulos/Config.tsx` e `funcs/funcs/InstallSys.tsx`.
 - Maioria dos imports ainda é relativa (`../`), não `@/`.
 - Há `console.log` de depuração em alguns arquivos.

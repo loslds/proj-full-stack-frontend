@@ -198,7 +198,7 @@ const LoginNova: React.FC = () => {
     onClickAjuda: () =>
       setMensagem('Ajuda do Login: escolha a empresa, digite seu identificador e a senha (ou troque para o PIN).'),
     acoesRodape: [
-      { id: 'voltar', rotulo: 'Voltar', imagem: btnVoltar, onClick: () => navigate('/nova-home') },
+      { id: 'voltar', rotulo: 'Voltar', imagem: btnVoltar, onClick: () => navigate('/') },
       { id: 'entrar', rotulo: 'Entrar', imagem: btnEntrar, onClick: () => entrar() },
     ],
   };

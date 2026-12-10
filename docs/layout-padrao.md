@@ -1,6 +1,6 @@
 # Layout padrão (nova cara)
 
-Estado em **2026-11-24**, branch `nova-ui`. Só a Home piloto usa o layout novo (rota `/nova-home`); a Home antiga segue em `/` e todas as outras telas continuam com os `Layout*` e `Hearder*` antigos até migrarem, uma a uma.
+Estado em **2026-11-24**, branch `nova-ui`. Em **2026-12-10** a Home nova passou a ser a página inicial (`/`); a anterior ficou em `Home-ant.tsx` (rota `/home-ant`). `/nova-home` redireciona para `/`. As outras telas continuam com os `Layout*` e `Hearder*` antigos até migrarem, uma a uma.
 
 ## Por que
 
@@ -40,7 +40,7 @@ Havia ~40 arquivos `Hearder*` (4.264 linhas) e ~40 `Layout*` (3.562 linhas) quas
 | `RelogioData.tsx` | Dia da semana, data e hora; atualiza a cada 15 s. |
 | `index.ts` | Ponto único de importação (`@/layoutpadrao`). |
 
-Página piloto: `src/components/pages/HomeNova.tsx`.
+Primeira página no padrão: `src/components/pages/Home.tsx`.
 
 ## Como criar uma página com o layout padrão
 
@@ -57,7 +57,7 @@ Página piloto: `src/components/pages/HomeNova.tsx`.
 
 ## Acesso no menu da Home
 
-O último item do menu da `HomeNova` depende do `AcessoProvider`: **Login** (vai a `/login`) quando ninguém entrou; o **avatar** do usuário (abre "Meus dados") quando `logado`; **Master (abortar)** quando `chvkey` está ativa, e então o Login some. Só o estado sem login foi verificado no navegador. Falta o logoff do usuário na Home nova.
+O último item do menu da `Home` depende do `AcessoProvider`: **Login** (vai a `/login`) quando ninguém entrou; o **avatar** do usuário (abre "Meus dados") quando `logado`; **Master (abortar)** quando `chvkey` está ativa, e então o Login some. Só o estado sem login foi verificado no navegador. Falta o logoff do usuário na Home nova. A Home nova também não faz a verificação do sistema (`/api/system/health`) que a anterior fazia ao abrir.
 
 **Primeiro acesso** (2026-12-10): com o cadastro incompleto, módulos e Login ficam desabilitados para todos. Com a chave-master ativa o menu tem o item **Instalação**. Enquanto o cadastro estiver incompleto (`GET /api/system/instalacao`: empresa, funcionário e usuário com chave), só ele fica habilitado; completo, ele fica desabilitado e os módulos voltam; "Master (abortar)" continua. A tela de cadastro da primeira empresa ainda não existe.
 

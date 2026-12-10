@@ -124,7 +124,7 @@ export const TelaInstalacao: React.FC<Props> = ({
             navigate(`/install/${ETAPAS[indice - 1].id}`);
             return;
           }
-          navigate('/nova-home');
+          navigate('/');
           logoutMaster(dispatch);
         },
       },
@@ -132,7 +132,7 @@ export const TelaInstalacao: React.FC<Props> = ({
         id: 'continuar',
         rotulo: ultima ? 'Concluir' : 'Continuar',
         desabilitado: !state.ismaster || !pronta,
-        onClick: () => navigate(ultima ? '/nova-home' : `/install/${ETAPAS[indice + 1].id}`),
+        onClick: () => navigate(ultima ? '/' : `/install/${ETAPAS[indice + 1].id}`),
       },
     ],
   };
