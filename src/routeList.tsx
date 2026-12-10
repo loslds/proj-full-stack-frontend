@@ -5,6 +5,9 @@ import React from "react";
 import Home from "./components/pages/Home";
 import HomeNova from "./components/pages/HomeNova";
 import LoginNova from "./components/pages/LoginNova";
+import InstallEmpresa from "./components/install/InstallEmpresa";
+import InstallCadastro from "./components/install/InstallCadastro";
+import InstallUsuario from "./components/install/InstallUsuario";
 import Login from "./components/pages/Login";
 //import Resgate from "./components/pages/Resgate";
 import { ThemeProvider } from "styled-components";
@@ -30,6 +33,9 @@ export const RouteList: IRoute[] = [
   // Home piloto da nova cara (branch nova-ui); a Home antiga segue em "/".
   { path: "/nova-home", element: <HomeNova /> },
   { path: "/nova-login", element: <LoginNova /> },
+  { path: "/install/empresa", element: <InstallEmpresa /> },
+  { path: "/install/cadastro", element: <InstallCadastro /> },
+  { path: "/install/usuario", element: <InstallUsuario /> },
   { path: "/login", element: <Login /> },
   //{ path: "/resgate", element: <Resgate /> },
   // O card usa theme.colors.*; aberto direto pela rota precisa do ThemeProvider.

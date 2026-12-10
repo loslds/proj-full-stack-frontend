@@ -20,6 +20,7 @@ import dark from '@/themes/dark';
 import { LayoutPadrao, CarrosselBanner } from '@/layoutpadrao';
 import type { ConfigPagina, ItemMenu } from '@/layoutpadrao';
 import { useSlidesHome } from './useSlidesHome';
+import { useInstalacao } from './useInstalacao';
 import { FiltroSlides } from './FiltroSlides';
 import { filtrarSlides, type TipoSlide } from './filtrarSlides';
 
@@ -57,6 +58,11 @@ const HomeNova: React.FC = () => {
   const { state, dispatch } = useAcessoContext();
   // Slides do carrossel, vindos do backend.
   const { itens: slides, situacao: situacaoSlides } = useSlidesHome();
+  // PRIMEIRO ACESSO: chave-master ativa e cadastro de instalação incompleto.
+  const instalacaoCompleta = useInstalacao();
+  // Sem o cadastro completo ninguém usa módulos nem Login, com ou sem master.
+  const incompleta = instalacaoCompleta === false;
+  const primeiroAcesso = state.ismaster && incompleta;
   // Filtro dos destaques por tipo de mídia (null = todos).
   const [filtro, setFiltro] = React.useState<TipoSlide | null>(null);
   // Janelas: abortar a chave-master e dados do usuário logado.
@@ -116,7 +122,27 @@ const HomeNova: React.FC = () => {
           imagem: state.id_img_user > 0 && state.img_svg_user ? state.img_svg_user : btnAvatar,
           onClick: () => setDadosUsuario(true),
         }
-      : { id: 'login', rotulo: 'Login', imagem: btnLogin, onClick: () => navigate('/login') };
+      : { id: 'login', rotulo: 'Login', imagem: btnLogin, desabilitado: incompleta, onClick: () => navigate('/login') };
+
+  /**
+   * Cadastro incompleto: módulos e Login desabilitados para todos.
+   * Com a chave-master o menu tem o item Instalação:
+   * - cadastro incompleto: só ele habilitado;
+   * - cadastro completo (ou ainda não se sabe): ele desabilitado, módulos normais.
+   * "Master (abortar)" continua, para dar para sair do modo.
+   */
+  const instalacao: ItemMenu = {
+    id: 'instalacao',
+    rotulo: 'Instalação',
+    imagem: btnConfig,
+    desabilitado: !primeiroAcesso,
+    onClick: () => navigate('/install/empresa'),
+  };
+  const itensMenu: ItemMenu[] = [
+    ...(state.ismaster ? [instalacao] : []),
+    ...(incompleta ? modulos.map((m) => ({ ...m, desabilitado: true })) : modulos),
+    itemAcesso,
+  ];
 
   /** Tudo o que é específico desta página, num objeto só. */
   const config: ConfigPagina = {
@@ -125,7 +151,7 @@ const HomeNova: React.FC = () => {
     titleLogo: 'Sistema',
     titleAjuda: 'Ajuda da Home',
     onClickAjuda: () => setMensagem('Ajuda da Home: escolha um módulo no menu.'),
-    itensMenu: [...modulos, itemAcesso],
+    itensMenu,
     // Home não tem Voltar nem Continuar. Sair = sair do sistema (fechar a página;
     // logado, grava o tempo de uso pelo logoff do backend).
     // Master só aparece com a chave-master ativa e faz o logoff dela.
@@ -144,7 +170,13 @@ const HomeNova: React.FC = () => {
         config={config}
         temaEscuro={temaEscuro}
         onAlternarTema={() => setTemaEscuro((anterior) => !anterior)}
-        mensagem={mensagem}
+        mensagem={
+          incompleta && mensagem === 'Aguardando seleção...'
+            ? primeiroAcesso
+              ? 'Primeiro acesso: abra o menu e escolha Instalação.'
+              : 'Sistema ainda não instalado: entre com a senha-master.'
+            : mensagem
+        }
       >
         <Saudacao>Bem-vindo à HOME.</Saudacao>
         {slides.length > 0 ? (

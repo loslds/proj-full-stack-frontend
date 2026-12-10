@@ -18,6 +18,9 @@ const DarkTheme = {
     headerBackground: '#7e7b7b',
 
     scrimColor: 'rgba(0, 0, 0, 0.7)', // camada sobre a página com o menu aberto
+    stepPending: '#9fd0ff', // etapa que falta (azul claro)
+    stepDone: '#a8e0a8', // etapa gravada (verde claro)
+    stepText: '#000000',
   }
 };
 

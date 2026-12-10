@@ -357,4 +357,12 @@ export const RodapeAcoes = styled.div`
 
 export const RodapeBotao = styled(BotaoMenu)`
   font-weight: 500;
+
+  /* botão desligado precisa PARECER desligado */
+  &:disabled,
+  &:disabled:hover {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: ${({ theme }) => theme.colors.backgroundColor};
+  }
 `;

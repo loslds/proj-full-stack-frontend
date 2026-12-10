@@ -17,6 +17,9 @@ const LightTheme = {
     headerBackground: '#e6e6e6',
 
     scrimColor: 'rgba(0, 0, 0, 0.5)', // camada sobre a página com o menu aberto
+    stepPending: '#b3dcff', // etapa que falta (azul claro)
+    stepDone: '#b8e8b8', // etapa gravada (verde claro)
+    stepText: '#000000',
   }
 };
 
