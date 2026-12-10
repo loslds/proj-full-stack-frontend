@@ -146,11 +146,11 @@ const Home: React.FC = () => {
 
   /**
    * Quem abre o quê:
-   * - usuário logado (senha): os módulos das suas permissões;
-   * - chave-master: só o Config (e a Instalação), para conferir e corrigir dados.
+   * - chave-master: tudo, a qualquer hora (mesmo com cadastro incompleto ou erro);
+   * - usuário logado (senha): os módulos das suas permissões, nunca o Config.
    */
   const podeEntrar = (modulo: string) =>
-    (state.logado && podeAbrir(state.permissoes, modulo)) || (state.ismaster && modulo === 'Config');
+    state.ismaster || (!incompleta && liberado && state.logado && podeAbrir(state.permissoes, modulo));
 
   /**
    * Itens de ACESSO do menu:
@@ -176,22 +176,17 @@ const Home: React.FC = () => {
 
   /**
    * Com a chave-master o menu tem a Instalação: o primeiro cadastro e, depois,
-   * a correção dos dados gravados. Cadastro incompleto: módulos desabilitados.
+   * a correção dos dados gravados.
    */
   const instalacao: ItemMenu = {
     id: 'instalacao',
     rotulo: 'Instalação',
     imagem: btnConfig,
-    desabilitado: !liberado,
     onClick: () => navigate('/install/empresa'),
   };
   const itensMenu: ItemMenu[] = [
     ...(state.ismaster ? [instalacao] : []),
-    // Com erro no banco, só o Config fica aberto, e só com a chave-master.
-    ...modulos.map(({ modulo, ...item }) => {
-      if (modulo === 'Config' && comErro && state.ismaster) return item;
-      return incompleta || !liberado || !podeEntrar(modulo) ? { ...item, desabilitado: true } : item;
-    }),
+    ...modulos.map(({ modulo, ...item }) => (podeEntrar(modulo) ? item : { ...item, desabilitado: true })),
     ...itensAcesso,
     // Enquanto falta o cadastro inicial: o passo a passo da instalação.
     ...(incompleta
