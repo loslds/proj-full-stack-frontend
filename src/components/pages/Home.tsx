@@ -141,7 +141,7 @@ const Home: React.FC = () => {
     { id: 'acabamento', modulo: 'Acabamento', rotulo: 'Acabamento', imagem: btnAcabamento, desabilitado: true },
     { id: 'expedicao', modulo: 'Expedição', rotulo: 'Expedição', imagem: btnExpedicao, desabilitado: true },
     { id: 'administracao', modulo: 'Administração', rotulo: 'Administração', imagem: btnAdministracao, desabilitado: true },
-    { id: 'config', modulo: 'Config', rotulo: 'Config', imagem: btnConfig, onClick: () => navigate('/modulos/config') },
+    { id: 'config', modulo: 'Config', rotulo: 'Config', imagem: btnConfig, onClick: () => navigate('/novo-config') },
   ];
 
   /**

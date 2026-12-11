@@ -34,6 +34,8 @@ export const MenuGaveta: React.FC<PropsMenuGaveta> = ({
   titulo = 'Menu',
 }) => {
   const painelRef = React.useRef<HTMLElement | null>(null);
+  // Submenus abertos (pelo id do item).
+  const [expandidos, setExpandidos] = React.useState<string[]>([]);
 
   React.useEffect(() => {
     if (!aberto) return;
@@ -83,8 +85,41 @@ export const MenuGaveta: React.FC<PropsMenuGaveta> = ({
 
   /** Executa a ação do item e fecha o menu. */
   const escolher = (item: ItemMenu) => {
-    onFechar();
+    if (item.manterAberto) {
+      setExpandidos([]);
+      painelRef.current?.focus();
+    } else {
+      onFechar();
+    }
     item.onClick?.();
+  };
+
+  const alternar = (id: string) =>
+    setExpandidos((atual) => (atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id]));
+
+  /** Desenha um item e, se estiver aberto, o submenu dele (recuado). */
+  const desenhar = (item: ItemMenu, nivel: number): React.ReactNode => {
+    const temSub = Boolean(item.subitens);
+    const expandido = temSub && expandidos.includes(item.id);
+
+    return (
+      <React.Fragment key={item.id}>
+        {item.separadoAntes && <S.MenuSeparador role="separator" />}
+        <S.MenuItemBotao
+          type="button"
+          $nivel={nivel}
+          disabled={item.desabilitado}
+          aria-expanded={temSub ? expandido : undefined}
+          onClick={() => (temSub ? alternar(item.id) : escolher(item))}
+        >
+          {/* Imagem ANTES do nome: o olho acha o item pelo ícone e confirma pelo texto. */}
+          {item.imagem && <img src={item.imagem} alt="" />}
+          <span>{item.rotulo}</span>
+          {temSub && <span aria-hidden="true">{expandido ? '▾' : '▸'}</span>}
+        </S.MenuItemBotao>
+        {expandido && !item.desabilitado && item.subitens?.map((sub) => desenhar(sub, nivel + 1))}
+      </React.Fragment>
+    );
   };
 
   return (
@@ -105,18 +140,7 @@ export const MenuGaveta: React.FC<PropsMenuGaveta> = ({
           </S.BotaoImagem>
         </S.MenuTopo>
 
-        {itens.map((item) => (
-          <S.MenuItemBotao
-            key={item.id}
-            type="button"
-            disabled={item.desabilitado}
-            onClick={() => escolher(item)}
-          >
-            {/* Imagem ANTES do nome: o olho acha o item pelo ícone e confirma pelo texto. */}
-            {item.imagem && <img src={item.imagem} alt="" />}
-            <span>{item.rotulo}</span>
-          </S.MenuItemBotao>
-        ))}
+        {itens.map((item) => desenhar(item, 0))}
 
         {/* Separação grossa: acima ficam as ações da página, abaixo a ajuda. */}
         {ajuda && (

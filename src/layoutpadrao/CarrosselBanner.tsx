@@ -6,7 +6,7 @@
 // Acessibilidade:
 //   - botão de pausa/continuar, setas e contador ("3 / 500");
 //   - usar o mouse ou o teclado em cima dele interrompe o relógio (e o vídeo);
-//   - cada slide fica 8 s se tem vídeo e 5 s se tem só imagem;
+//   - cada slide fica 15 s se tem vídeo e 5 s se tem só imagem;
 //   - parado há 30 s sem uso, volta sozinho a trocar;
 //   - troca sozinho mesmo com as animações do sistema desligadas (decisão da
 //     dona); nesse caso só a transição suave é retirada.
@@ -208,7 +208,7 @@ const VideoSlide: React.FC<{ src: string; titulo: string; tocando: boolean }> = 
 export const CarrosselBanner: React.FC<PropsCarrosselBanner> = ({
   itens,
   imagemMs = 5000,
-  videoMs = 8000,
+  videoMs = 15000,
   retomadaMs = 30000,
 }) => {
   const [posicao, setAtual] = React.useState(0);

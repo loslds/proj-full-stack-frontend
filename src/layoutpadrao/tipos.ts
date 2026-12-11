@@ -19,6 +19,12 @@ export interface ItemMenu {
   imagem?: string;
   onClick?: () => void;
   desabilitado?: boolean;
+  /** Submenu: o item abre e fecha a lista abaixo dele, sem fechar o menu. */
+  subitens?: ItemMenu[];
+  /** Ao escolher, o menu continua aberto e os submenus se recolhem. */
+  manterAberto?: boolean;
+  /** Linha de separação antes do item. */
+  separadoAntes?: boolean;
 }
 
 /**

@@ -1,8 +1,8 @@
 // C:\repository\proj-full-stack-frontend\src\components\pages\useSlidesHome.ts
 //
 // Busca no backend os slides do carrossel da Home e os converte para o
-// formato do CarrosselBanner. Hoje traz os slides PADRÃO (id_empresas = 0),
-// ativos; quando houver empresa definida na Home, passa a pedir os dela.
+// formato do CarrosselBanner. O backend devolve os slides da empresa; se ela
+// ainda não tiver nenhum, os padrão.
 
 import React from 'react';
 import api from '@/api/api';
@@ -32,8 +32,7 @@ export function useSlidesHome() {
     const controle = new AbortController();
 
     api
-      .get<{ slides: SlideApi[] }>('/slides/search', {
-        params: { id_empresas: 0, ativo: 1 },
+      .get<{ slides: SlideApi[] }>('/slides/apresentacao', {
         signal: controle.signal,
       })
       .then(({ data }) => {

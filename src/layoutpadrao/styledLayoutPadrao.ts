@@ -291,13 +291,16 @@ export const MenuSeparador = styled.div`
   border-top: 4px solid ${({ theme }) => theme.colors.textColor};
 `;
 
-export const MenuItemBotao = styled.button`
+export const MenuItemBotao = styled.button<{ $nivel?: number }>`
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
+  /* Num menu comprido os itens não podem encolher: o painel rola. */
+  flex-shrink: 0;
   min-height: 48px;
   padding: 8px 16px;
+  padding-left: ${({ $nivel = 0 }) => 16 + $nivel * 20}px;
   border: none;
   border-bottom: 1px solid ${({ theme }) => theme.colors.borderColor};
   background: transparent;
