@@ -36,6 +36,8 @@ React 18 · TypeScript 5.8 (`strict`) · Vite 8 · `react-router-dom` 7 · `styl
 - Estado imutável: crie novo objeto/array, não altere o existente.
 - Use `useMemo`/`useCallback` só quando houver custo real.
 
+**SEMPRE** (regra de ouro da dona, 2026-12-11): todo `CardHlp...` abre em **modo modal**, nunca solto na página. No layout padrão use a `JanelaModal` (`@/layoutpadrao`). O botão de sair leva a imagem `btn_def_c_sair` (ou `btn_def_q_sair`).
+
 ### 3.3 Rotas e navegação
 
 - Rota nova só em `src/routeList.tsx`; `AppRoutes.tsx` apenas lê a lista.

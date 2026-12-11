@@ -36,11 +36,20 @@ Havia ~40 arquivos `Hearder*` (4.264 linhas) e ~40 `Layout*` (3.562 linhas) quas
 | `HeaderPadrao.tsx` | Faixa do topo e cabeçalho (logo, título, extras, Switch). |
 | `MenuGaveta.tsx` | Menu lateral com a lógica de fechar, foco e rolagem; item de ajuda no fim. |
 | `CarrosselBanner.tsx` | Slides (vídeo e/ou imagem) trocando sozinhos, setas, contador ("3 / 500") e pausa; transição suave só com as animações ligadas. |
+| `JanelaModal.tsx` | Janela onde abre o conteúdo escolhido no menu; bloqueia a página e o botão do menu (`<dialog>`). |
 | `RodapePadrao.tsx` | Mensagem e botões de ação. |
 | `RelogioData.tsx` | Dia da semana, data e hora; atualiza a cada 15 s. |
 | `index.ts` | Ponto único de importação (`@/layoutpadrao`). |
 
-Primeira página no padrão: `src/components/pages/Home.tsx`.
+Primeira página no padrão: `src/components/pages/Home.tsx`. Visitantes: `pages/modulos/NovoVisitantes.tsx` (`/novo-visitantes`, 2026-12-11; o item "Sobre" mostra `src/cards/CardHlpSobre.tsx` no conteúdo, texto em teste; o menu da Home segue abrindo a antiga, `/modulos/visitante`).
+
+## Conteúdo do menu abre em janela modal
+
+Regra da dona (2026-12-11): o que se abre pelo menu fica numa `JanelaModal`, nunca solto no conteúdo, para o menu não ficar ativo por trás e não haver duas páginas abertas. Fecha pelo botão de sair ou Esc.
+
+## Botão de sair
+
+Regra da dona (2026-12-11): todo botão de sair/fechar leva a imagem **antes** do texto, sempre `btn_def_c_sair` (círculo); conforme a caixa, pode ser `btn_def_q_sair` (quadrado). Ambas em `src/assets/defaults/btn/`.
 
 ## Como criar uma página com o layout padrão
 

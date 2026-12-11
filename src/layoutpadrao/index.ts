@@ -5,6 +5,7 @@ export { LayoutPadrao } from './LayoutPadrao';
 export { HeaderPadrao } from './HeaderPadrao';
 export { MenuGaveta } from './MenuGaveta';
 export { RodapePadrao } from './RodapePadrao';
+export { JanelaModal } from './JanelaModal';
 export { RelogioData } from './RelogioData';
 export { CarrosselBanner } from './CarrosselBanner';
 export type { ItemCarrossel } from './CarrosselBanner';
