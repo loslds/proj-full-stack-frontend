@@ -43,6 +43,9 @@ export const JanelaModal: React.FC<JanelaModalProps> = ({ titulo, onFechar, chil
     const overflowAnterior = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     janela.showModal();
+    // O foco automático pode cair num link no fim de um texto longo e rolar a
+    // janela até lá: sempre abre mostrando o começo.
+    janela.scrollTop = 0;
 
     return () => {
       janela.close();

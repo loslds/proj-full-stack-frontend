@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import light from '@/themes/light';
 import dark from '@/themes/dark';
 import { JanelaModal, LayoutPadrao } from '@/layoutpadrao';
+import { CardHlpConfigPage } from '@/cards/CardHlpConfigPage';
 import { CardHlpIncluirSlides } from '@/cards/CardHlpIncluirSlides';
 import type { ConfigPagina, ItemMenu } from '@/layoutpadrao';
 import { useSystemTables } from '@/funcs/funcs/useSystemTables';
@@ -28,6 +29,8 @@ const NovoConfig: React.FC = () => {
   const { options, loading, error } = useSystemTables();
   const [incluirSlides, setIncluirSlides] = React.useState(false);
   const fecharSlides = () => setIncluirSlides(false);
+  const [helpPagina, setHelpPagina] = React.useState(false);
+  const fecharHelp = () => setHelpPagina(false);
 
   /** Item cuja ação ainda não foi ligada nesta tela. */
   const pendente = (id: string, rotulo: string): ItemMenu => ({
@@ -109,7 +112,7 @@ const NovoConfig: React.FC = () => {
     },
     {
       id: 'util',
-      rotulo: 'Util',
+      rotulo: 'Utilitários',
       // Ainda não ligado.
       desabilitado: true,
       subitens: [
@@ -167,6 +170,9 @@ const NovoConfig: React.FC = () => {
     titulo: 'Config',
     logo: lgConfig,
     titleLogo: 'Config',
+    // Ajuda da Página: item padrão no fim do menu (abre em janela modal).
+    titleAjuda: 'Ajuda da Página',
+    onClickAjuda: () => setHelpPagina(true),
     itensMenu,
     acoesRodape: [{ id: 'voltar', rotulo: 'Voltar', imagem: btnVoltar, onClick: () => navigate('/') }],
   };
@@ -183,6 +189,11 @@ const NovoConfig: React.FC = () => {
         {incluirSlides && (
           <JanelaModal titulo="Incluir fotos e vídeos" onFechar={fecharSlides}>
             <CardHlpIncluirSlides onFechar={fecharSlides} />
+          </JanelaModal>
+        )}
+        {helpPagina && (
+          <JanelaModal titulo="Help do Config" onFechar={fecharHelp}>
+            <CardHlpConfigPage imgcardpage={lgConfig} onclosesair={fecharHelp} />
           </JanelaModal>
         )}
       </LayoutPadrao>
